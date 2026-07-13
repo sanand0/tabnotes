@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Tabnotes",
+  "version": "0.1.0",
+  "description": "A durable, searchable tab manager with live TSV export.",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "sidePanel",
+    "storage",
+    "favicon",
+    "webNavigation",
+    "sessions"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Tabnotes"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

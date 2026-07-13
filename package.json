@@ -1,0 +1,23 @@
+{
+  "name": "tabnotes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run check:syntax && npm run check:types && npm run check:format",
+    "check:syntax": "node --check background.js && node --check sidepanel.js && node --check src/*.js",
+    "check:types": "tsc -p jsconfig.json",
+    "check:format": "prettier --check . --ignore-path .gitignore",
+    "format": "prettier --write . --ignore-path .gitignore",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.32",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
