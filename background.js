@@ -40,20 +40,22 @@ let sessionTokenPromise;
 let lastSessionChangedAt = null;
 const nativeRestoreTimers = new Map();
 
-export function applyActivationView(
-  state,
-  activation,
-  focusedWindowId,
-  timestamp = now(),
-) {
-  const next = structuredClone(state);
-  if (activation.windowId !== focusedWindowId) return next;
-  const index = next.records.findIndex(
-    ({ status, tabId }) => status === "active" && tabId === activation.tabId,
-  );
-  if (index >= 0)
-    next.records[index] = markRecordViewed(next.records[index], timestamp);
-  return next;
+export function createViewedThrottle(markViewed, delay = 5_000) {
+  let timer;
+  const cancel = () => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = undefined;
+  };
+  return {
+    cancel,
+    schedule(tabId) {
+      cancel();
+      timer = setTimeout(() => {
+        timer = undefined;
+        markViewed(tabId);
+      }, delay);
+    },
+  };
 }
 
 /** Build restart-matching metadata from the browser's authoritative order. */
@@ -312,6 +314,10 @@ async function markViewed(tabId, timestamp = now()) {
     return state;
   });
 }
+
+const viewedThrottle = createViewedThrottle(
+  (tabId) => void markViewed(tabId).catch(console.error),
+);
 
 async function saveOpenedFrom(targetTabId, source, method, timestamp) {
   if (!source) return;
@@ -694,7 +700,7 @@ if (browser?.runtime?.onMessage) {
       void browser.windows
         .getLastFocused()
         .then(async (window) => {
-          if (window.id === windowId) await markViewed(tabId);
+          if (window.id === windowId) viewedThrottle.schedule(tabId);
           scheduleRefresh();
         })
         .catch(console.error),
@@ -702,9 +708,11 @@ if (browser?.runtime?.onMessage) {
   browser.windows.onFocusChanged.addListener(
     (windowId) =>
       void (async () => {
-        if (windowId !== browser.windows.WINDOW_ID_NONE) {
+        if (windowId === browser.windows.WINDOW_ID_NONE)
+          viewedThrottle.cancel();
+        else {
           const [tab] = await browser.tabs.query({ windowId, active: true });
-          if (tab?.id != null) await markViewed(tab.id);
+          if (tab?.id != null) viewedThrottle.schedule(tab.id);
         }
         scheduleRefresh();
       })().catch(console.error),

@@ -1,10 +1,10 @@
 // @ts-check
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  applyActivationView,
   buildOrderedSnapshots,
+  createViewedThrottle,
   synchronizeState,
 } from "../background.js";
 import { applySmallSettings } from "../src/db.js";
@@ -26,19 +26,33 @@ const tab = (id, index, overrides = {}) => ({
 });
 
 describe("authoritative browser snapshots", () => {
-  it("marks activation viewed only when its window is focused", () => {
-    const state = createInitialState({ now: NOW });
-    state.records = [
-      createRecordFromTab(tab(1, 0), { id: "record", now: NOW }),
-    ];
-    expect(
-      applyActivationView(state, { tabId: 1, windowId: 1 }, 1, LATER).records[0]
-        .lastViewedAt,
-    ).toBe(LATER);
-    expect(
-      applyActivationView(state, { tabId: 1, windowId: 1 }, 2, LATER).records[0]
-        .lastViewedAt,
-    ).toBeNull();
+  afterEach(() => vi.useRealTimers());
+
+  it("marks only the last tab viewed after five quiet seconds", () => {
+    vi.useFakeTimers();
+    const markViewed = vi.fn();
+    const viewed = createViewedThrottle(markViewed);
+
+    viewed.schedule(1);
+    vi.advanceTimersByTime(4_999);
+    expect(markViewed).not.toHaveBeenCalled();
+    viewed.schedule(2);
+    vi.advanceTimersByTime(5_000);
+
+    expect(markViewed).toHaveBeenCalledOnce();
+    expect(markViewed).toHaveBeenCalledWith(2);
+  });
+
+  it("cancels a pending view when the browser loses focus", () => {
+    vi.useFakeTimers();
+    const markViewed = vi.fn();
+    const viewed = createViewedThrottle(markViewed);
+
+    viewed.schedule(1);
+    viewed.cancel();
+    vi.advanceTimersByTime(5_000);
+
+    expect(markViewed).not.toHaveBeenCalled();
   });
 
   it("normalizes stale small settings after overlaying IndexedDB state", () => {

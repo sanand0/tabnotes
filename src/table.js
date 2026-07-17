@@ -471,16 +471,16 @@ export function mountTable(
           newUnassociated: event.ctrlKey || event.metaKey,
         }),
       );
-      const badge = document.createElement("span");
-      badge.className = `status-badge status-${record.status}`;
-      badge.dataset.statusBadge = "";
-      badge.textContent =
-        record.status === "unmatched"
-          ? "Unmatched"
-          : record.status === "closed"
-            ? "Closed"
-            : "Active";
-      wrap.append(badge, button);
+      if (record.status !== "active") {
+        const icon = document.createElement("span");
+        icon.className = "status-icon";
+        icon.dataset.statusIcon = "";
+        icon.setAttribute("role", "img");
+        icon.setAttribute("aria-label", record.status);
+        icon.textContent = record.status === "unmatched" ? "🟡" : "🔴";
+        wrap.append(icon);
+      }
+      wrap.append(button);
       cell.append(wrap);
       return;
     }

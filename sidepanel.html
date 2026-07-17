@@ -15,19 +15,6 @@
         </svg>
         <h1>Tabnotes</h1>
       </div>
-      <div class="header-actions">
-        <button
-          id="settings-button"
-          class="quiet"
-          type="button"
-          aria-haspopup="dialog"
-        >
-          Settings
-        </button>
-      </div>
-    </header>
-
-    <main>
       <section class="query-bar" aria-label="Search and filters">
         <label class="search-field"
           ><svg aria-hidden="true" viewBox="0 0 24 24">
@@ -46,14 +33,23 @@
             All
           </button>
           <button type="button" data-status="active">Active</button>
-          <button type="button" data-status="closed">Closed</button>
-          <button type="button" data-status="unmatched">Unmatched</button>
+          <button type="button" data-status="closed">🔴 Closed</button>
+          <button type="button" data-status="unmatched">🟡 Unmatched</button>
         </nav>
         <button id="clear-filters" class="quiet" type="button">
           Clear filters
         </button>
       </section>
-
+      <div class="header-actions">
+        <button
+          id="settings-button"
+          class="quiet"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          Settings
+        </button>
+      </div>
       <section class="action-bar" aria-label="Selection actions">
         <span id="result-count" aria-live="polite">0 results</span
         ><span class="dot">·</span
@@ -76,7 +72,9 @@
         </select>
         <button id="run-bulk-action" type="button">Apply</button>
       </section>
+    </header>
 
+    <main>
       <section
         id="table-host"
         class="table-shell"

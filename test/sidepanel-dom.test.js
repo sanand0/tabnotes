@@ -69,6 +69,18 @@ beforeEach(async () => {
 });
 
 describe("side-panel application", () => {
+  test("combines navigation controls in the header with labelled status icons", () => {
+    const header = document.querySelector("header");
+    expect(header?.querySelector(".query-bar")).not.toBeNull();
+    expect(header?.querySelector(".action-bar")).not.toBeNull();
+    expect(document.querySelector("main .query-bar")).toBeNull();
+    expect(
+      [...document.querySelectorAll("#status-filters button")].map((button) =>
+        button.textContent.trim(),
+      ),
+    ).toEqual(["All", "Active", "🔴 Closed", "🟡 Unmatched"]);
+  });
+
   test("stores a chosen file handle in shared IndexedDB before notifying the worker", async () => {
     const handle = {
       name: "active.tsv",

@@ -165,7 +165,7 @@ describe("generic table editing and stable refresh", () => {
     );
   });
 
-  test("allows near-collapsed columns and visibly labels every record status", () => {
+  test("allows near-collapsed columns and marks archived record statuses with icons", () => {
     const host = document.body.appendChild(document.createElement("main"));
     const table = mountTable(host, {
       records: [
@@ -198,10 +198,13 @@ describe("generic table editing and stable refresh", () => {
       ),
     ).toBeLessThan(before);
     expect(
-      [...host.querySelectorAll("[data-status-badge]")].map((node) =>
+      [...host.querySelectorAll("[data-status-icon]")].map((node) =>
         node.textContent.trim(),
       ),
-    ).toEqual(["Active", "Closed", "Unmatched"]);
+    ).toEqual(["🔴", "🟡"]);
+    expect(
+      host.querySelector('[data-record-id="one"] [data-status-icon]'),
+    ).toBeNull();
     expect(
       [...host.querySelectorAll("tbody tr[data-status]")].map(
         (row) => row.dataset.status,
