@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version tag matching manifest.json (for example, v0.1.0)
+        required: true
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      archive: ${{ steps.package.outputs.archive }}
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check
+      - name: Package extension
+        id: package
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          manifest_version="$(node -p "require('./manifest.json').version")"
+          version="${REQUESTED_VERSION:-v$manifest_version}"
+          if [[ "$version" != "v$manifest_version" ]]; then
+            echo "::error::Release $version does not match manifest.json v$manifest_version"
+            exit 1
+          fi
+          archive="tabnotes-$version.zip"
+          git archive --format=zip --output="$archive" HEAD -- background.js manifest.json sidepanel.css sidepanel.html sidepanel.js src
+          unzip -t "$archive"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.archive }}
+          path: ${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+
+  release:
+    if: github.event_name != 'pull_request'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.package.outputs.archive }}
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ needs.package.outputs.archive }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$VERSION is already released; nothing to publish."
+            exit 0
+          fi
+          gh release create "$VERSION" "$ARCHIVE#Tabnotes extension" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --title "Tabnotes $VERSION"
