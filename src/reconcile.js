@@ -2,19 +2,6 @@
 
 import { createRecordFromTab, updateRecordFromTab } from "./model.js";
 
-const weightedKeys = {
-  url: 1,
-  title: 2,
-  index: 2,
-  groupTitle: 1,
-  groupName: 1,
-  groupColor: 1,
-  pinned: 1,
-  openerUrl: 2,
-  previousUrl: 2,
-  nextUrl: 2,
-};
-
 export function buildSnapshots(tabs, groups = []) {
   const byId = new Map(tabs.map((tab) => [tab.id, tab]));
   const groupById = new Map(groups.map((group) => [group.id, group]));
@@ -44,24 +31,13 @@ export function buildSnapshots(tabs, groups = []) {
 }
 
 function score(candidate, current) {
-  let total = 0;
-  let structural = 0;
-  for (const [key, weight] of Object.entries(weightedKeys)) {
-    if (
-      candidate?.[key] === undefined ||
-      current?.[key] === undefined ||
-      candidate[key] !== current[key]
-    )
-      continue;
-    total += weight;
-    if (key !== "url") structural += 1;
-  }
-  const hasNeighbour = ["openerUrl", "previousUrl", "nextUrl"].some(
+  const sameUrl = candidate?.url && candidate.url === current?.url;
+  const sameTitle = candidate?.title && candidate.title === current?.title;
+  const sameNeighbours = ["previousUrl", "nextUrl"].every(
     (key) => candidate?.[key] && candidate[key] === current?.[key],
   );
-  return structural >= 3 && total >= 7 && (hasNeighbour || total >= 9)
-    ? total
-    : 0;
+  if (sameUrl && sameTitle) return 2;
+  return (sameUrl || sameTitle) && sameNeighbours ? 1 : 0;
 }
 
 export function reconcileStartup(
@@ -115,7 +91,7 @@ export function reconcileStartup(
       return [
         record.id,
         scored
-          .filter((item) => item.score === best && best >= 7)
+          .filter((item) => item.score === best && best > 0)
           .map(({ tab }) => tab.id),
       ];
     }),
@@ -125,7 +101,7 @@ export function reconcileStartup(
     const current = snapshots.get(tab.id) ?? {};
     const ranked = rankings.get(tab.id);
     const best = ranked[0]?.score ?? 0;
-    const tied = ranked.filter((item) => item.score === best && best >= 7);
+    const tied = ranked.filter((item) => item.score === best && best > 0);
     if (
       tied.length === 1 &&
       candidateBestTabs.get(tied[0].record.id)?.length === 1

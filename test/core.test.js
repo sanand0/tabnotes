@@ -210,6 +210,53 @@ describe("restart and crash reconciliation", () => {
     ]);
   });
 
+  it("reattaches a unique exact page before startup snapshots are populated", () => {
+    const previous = record();
+    previous.snapshot = null;
+
+    const result = reconcileStartup([previous], [tab({ id: 900 })], {
+      now: LATER,
+      snapshots: new Map([[900, { url: tab().url, title: tab().title }]]),
+      createId: () => "new-record",
+    });
+
+    expect(result.matches).toEqual([
+      { tabId: 900, recordId: "record-1", confidence: "high" },
+    ]);
+    expect(result.records).toHaveLength(1);
+  });
+
+  it("reattaches when one page attribute drifts between the same neighbours", () => {
+    const previous = record();
+    previous.snapshot = {
+      url: `${tab().url}?pli=1`,
+      title: tab().title,
+      previousUrl: "https://before.test",
+      nextUrl: "https://after.test",
+    };
+
+    const result = reconcileStartup([previous], [tab({ id: 900 })], {
+      now: LATER,
+      snapshots: new Map([
+        [
+          900,
+          {
+            url: tab().url,
+            title: tab().title,
+            previousUrl: "https://before.test",
+            nextUrl: "https://after.test",
+          },
+        ],
+      ]),
+      createId: () => "new-record",
+    });
+
+    expect(result.matches).toEqual([
+      { tabId: 900, recordId: "record-1", confidence: "high" },
+    ]);
+    expect(result.records).toHaveLength(1);
+  });
+
   it("preserves ambiguous old records as unmatched and creates a new record", () => {
     const first = record();
     const second = record({ id: "record-2" });
@@ -295,7 +342,7 @@ describe("restart and crash reconciliation", () => {
   it("rejects weak matches based only on common title and position signals", () => {
     const previous = record();
     previous.snapshot = {
-      url: tab().url,
+      url: "chrome://newtab/",
       title: "New tab",
       index: 0,
       pinned: false,
@@ -306,7 +353,15 @@ describe("restart and crash reconciliation", () => {
       {
         now: LATER,
         snapshots: new Map([
-          [901, { url: tab().url, title: "New tab", index: 0, pinned: false }],
+          [
+            901,
+            {
+              url: "chrome://new-tab-page/",
+              title: "New tab",
+              index: 0,
+              pinned: false,
+            },
+          ],
         ]),
         createId: () => "new-record",
       },
