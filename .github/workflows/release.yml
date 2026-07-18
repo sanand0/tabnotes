@@ -3,7 +3,7 @@ name: Release
 on:
   pull_request:
   push:
-    tags: ["v*"]
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -33,8 +33,7 @@ jobs:
           REQUESTED_VERSION: ${{ inputs.version }}
         run: |
           manifest_version="$(node -p "require('./manifest.json').version")"
-          version="${REQUESTED_VERSION:-$GITHUB_REF_NAME}"
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then version="v$manifest_version"; fi
+          version="${REQUESTED_VERSION:-v$manifest_version}"
           if [[ "$version" != "v$manifest_version" ]]; then
             echo "::error::Release $version does not match manifest.json v$manifest_version"
             exit 1
@@ -65,4 +64,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ARCHIVE: ${{ needs.package.outputs.archive }}
           VERSION: ${{ needs.package.outputs.version }}
-        run: gh release create "$VERSION" "$ARCHIVE#Tabnotes extension" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --title "Tabnotes $VERSION"
+        run: |
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$VERSION is already released; nothing to publish."
+            exit 0
+          fi
+          gh release create "$VERSION" "$ARCHIVE#Tabnotes extension" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --title "Tabnotes $VERSION"
