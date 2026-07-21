@@ -32,6 +32,22 @@ uv run --script submission-assets/scripts/audit.py
 
 `capture.py` starts the synthetic server on port 4173, creates a new temporary browser profile, loads the unpacked extension, discovers its generated extension ID, imports through the production message handler, asserts the 8 active / 12 closed / 4 unmatched fixture distribution, exercises search, editing state, close/reopen, recovery, Settings, fields, selection, and bulk controls, then removes the profile automatically. It defaults to the locally installed Playwright Chromium; set `TABNOTES_CAPTURE_CHROMIUM` to another Chromium executable if needed.
 
+## Prepare the video environment
+
+The screenshot capture profile is intentionally temporary and is not used for recording. Prepare a fresh headed recording environment from the exact published `v0.1.1` ZIP instead:
+
+```bash
+uv run --script submission-assets/scripts/prepare-video.py --reset
+```
+
+The script downloads the public release when no ZIP path is supplied, pins its published SHA-256, verifies `manifest.json` version `0.1.1`, extracts it under `/tmp/tabnotes-video-v0.1.1`, starts the synthetic server on port 4173, imports the validated fixture through the production message handler, and opens Tabnotes in visible Chromium. If the matching Playwright Chromium build is missing, the script installs it in Playwright's cache. It prints the isolated profile, extracted extension, and synthetic URLs. The browser and server stay open until Enter or Ctrl-C; the profile remains available after they stop.
+
+Use `uv run --script submission-assets/scripts/prepare-video.py /path/to/tabnotes-v0.1.1.zip --reset` to supply a local copy of the exact public ZIP. Use `--reset` before another rehearsal, and clean up only after recording:
+
+```bash
+uv run --script submission-assets/scripts/prepare-video.py --cleanup
+```
+
 `compose.py` places crops of those real screenshots on consistent 1500 x 1000 artboards. Pillow is used only for asset composition and is never added to the extension package. `verify-assets.py` re-saves final PNGs without optional metadata and checks dimensions, type, filename set, and the 5 MB limit.
 
 ## Synthetic-data policy and audit
@@ -42,4 +58,4 @@ The automated audit scans asset text, fixture data, scripts, SVGs, and documenta
 
 ## Video package
 
-`video/storyboard.md` defines a 2:40 judge flow, `video/narration.md` supplies the under-three-minute narration, and `video/recording-checklist.md` covers privacy, version, audio, YouTube metadata, and upload order. Recording and YouTube upload remain manual because no authenticated, reviewed recording workflow is available in this repository.
+`video/storyboard.md` defines a 2:40 judge flow, `video/narration.md` supplies the under-three-minute narration, and `video/recording-checklist.md` gives the exact prepare, rehearse, record, stop, and cleanup sequence. Recording and YouTube upload remain manual.

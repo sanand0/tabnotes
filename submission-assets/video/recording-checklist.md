@@ -1,22 +1,39 @@
 # Recording checklist
 
-## Before recording
+## 1. Prepare the isolated v0.1.1 environment
 
-- Use only the disposable synthetic profile created by `submission-assets/scripts/capture.py`; never open the everyday browser profile.
-- Load exactly the extracted public `v0.1.1` release build and confirm `manifest.json` says `0.1.1`.
-- Start the local synthetic-page server and import the validated `demo-backup.json` fixture.
+From the repository root, start a fresh rehearsal from the exact published release:
+
+```bash
+uv run --script submission-assets/scripts/prepare-video.py --reset
+```
+
+Leave that terminal running. The command verifies the public ZIP digest and manifest version, creates an isolated profile under `/tmp`, starts the local server on port 4173, imports the validated fixture through Tabnotes, and opens the functioning `v0.1.1` extension in visible Chromium. Use only this window; never open the everyday browser profile.
+
+## 2. Rehearse
+
+- Follow `submission-assets/video/storyboard.md` once before recording.
 - Hide notifications, account avatars, bookmarks, recent files, downloads, desktop details, and unrelated windows.
 - Close developer tools unless the shot explicitly shows clean repository-only evidence.
-- Verify every visible title and URL is synthetic and every URL ends in `.localhost:4173`.
+- Verify every visible title is synthetic and every page uses a `*.localhost` host on port 4173.
 - Record at a readable scale; use a 16:9 canvas but keep the side panel wide enough for Notes, Tags, and Next action.
+- If you need a clean rehearsal, press Enter to stop, then run the preparation command again with `--reset`.
 
-## During recording
+## 3. Record
 
 - Keep the finished public video below three minutes; the storyboard target is 2:40.
 - Follow the storyboard order and avoid unscripted browsing.
 - Let each search, close/reopen, and recovery result settle before moving on.
 - Record clean room tone and keep narration intelligible above interface sounds.
 - Do not open a real file picker, downloads folder, account page, or browser history.
+
+## 4. Stop and clean up
+
+After the recording is safely saved, return to the preparation terminal and press Enter or Ctrl-C. The browser and server stop, but the isolated profile is retained. Remove it only when no more rehearsal or recording is needed:
+
+```bash
+uv run --script submission-assets/scripts/prepare-video.py --cleanup
+```
 
 ## Final review
 

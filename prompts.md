@@ -467,6 +467,89 @@ Return a concise completion report containing:
 Do the work now. Do not stop after proposing a plan.
 ````
 
+---
+
+```markdown
+Make one final submission-preparation commit. Do not change extension behavior, bump the version, create another release, or modify the existing v0.1.1 release.
+
+## 1. Correct README.md
+
+Replace the inaccurate sentence saying that the project entered Build Week with 127 tests.
+
+Use:
+
+> Before the submission-asset pass, the project had 127 tests. The isolated browser capture exposed a close-versus-refresh race. `v0.1.1` adds a regression test, so the current gate contains 128 tests across eight suites, followed by syntax, type, and formatting checks.
+
+Preserve the rest of the README unless a factual correction is necessary.
+
+## 2. Make video setup actually usable
+
+The current `submission-assets/scripts/capture.py` is headless, uses a temporary profile, and deletes the profile when it exits. The recording checklist therefore cannot literally use the profile it creates.
+
+Add the smallest reliable headed video-preparation workflow. Prefer a new script such as:
+
+`submission-assets/scripts/prepare-video.py`
+
+It should:
+
+- Use the exact published `v0.1.1` extension ZIP, not the repository working tree.
+- Accept a local release ZIP path, or download `v0.1.1` from GitHub when no path is supplied.
+- Verify that the extracted `manifest.json` says `0.1.1`.
+- Use an isolated profile under `/tmp`, never the everyday browser profile.
+- Start the synthetic local-page server on port 4173.
+- Launch a visible Chrome or Chromium window with only the extracted release extension loaded.
+- Open the synthetic pages needed for the storyboard.
+- Seed the validated synthetic fixture through the same production import path used by `capture.py`.
+- Open Tabnotes in a usable visible state.
+- Keep the browser and local server alive until I press Enter or Ctrl-C.
+- Print the profile path, extension path, synthetic URLs, and short recording instructions.
+- Support a clean reset so I can rehearse more than once.
+- Clean up safely on request, but do not delete the profile before recording is finished.
+- Never use or expose private browser data.
+
+Refactor shared helpers out of `capture.py` only if that makes the implementation simpler and safer. Do not over-engineer it.
+
+Test the headed preparation workflow as far as the environment permits. Confirm that the visible browser contains only synthetic data and that the extension loaded is exactly v0.1.1.
+
+## 3. Update the video documentation
+
+Correct `submission-assets/video/recording-checklist.md` and `submission-assets/README.md` so they use the new preparation command.
+
+Make the exact sequence easy to follow:
+
+1. Prepare the isolated v0.1.1 demo environment.
+2. Rehearse the storyboard.
+3. Record.
+4. Stop and clean up.
+
+Do not claim that `capture.py` leaves behind a recordable profile.
+
+## 4. Verify and commit
+
+Run:
+
+- `npm test`
+- `npm run check`
+- `git diff --check`
+- `node submission-assets/scripts/validate-demo.mjs`
+- the PII audit
+- any validation for the new preparation script
+
+Review the staged files for PII, browser data, caches, extracted release files, and temporary profiles.
+
+Commit with a message such as:
+
+`Prepare isolated video demo`
+
+Push `main`.
+
+Do not alter, recreate, or supersede the existing v0.1.1 release.
+
+Finish by reporting the exact command I should run to prepare the recording environment and any remaining manual steps.
+```
+
+<!-- codex resume 019f8338-17f6-7e00-b717-5af50a84d770 --yolo -->
+
 ## Reconcile on start again, 18 Jul 2026
 
 <!--

@@ -67,7 +67,7 @@ npm test
 npm run check
 ```
 
-The project entered Build Week with 127 tests. The `v0.1.1` submission adds a browser-discovered close/recovery race regression, so the current gate contains 128 tests across eight suites, followed by syntax, type, and formatting checks.
+Before the submission-asset pass, the project had 127 tests. The isolated browser capture exposed a close-versus-refresh race. `v0.1.1` adds a regression test, so the current gate contains 128 tests across eight suites, followed by syntax, type, and formatting checks.
 
 ## For contributors
 

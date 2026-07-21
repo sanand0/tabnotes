@@ -1,6 +1,6 @@
 # Tabnotes demo storyboard
 
-Target runtime: 2:40. Every browser shot below is safe only in the isolated temporary profile created by `submission-assets/scripts/capture.py`, using the committed synthetic pages and fixture.
+Target runtime: 2:40. Every browser shot below is safe only in the isolated profile created by `submission-assets/scripts/prepare-video.py`, using the exact published `v0.1.1` ZIP, committed synthetic pages, and validated fixture.
 
 | Time      | Exact UI state                                                                       | On-screen action                                                                                                       | Narration purpose                                                                                 | Setup                                                              | Safe?                         |
 | --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------- |
