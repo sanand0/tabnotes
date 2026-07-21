@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  archiveClosedActionRecords,
   buildOrderedSnapshots,
   createViewedThrottle,
   synchronizeState,
@@ -135,6 +136,36 @@ describe("authoritative browser snapshots", () => {
         retainedEver: true,
       }),
     ]);
+  });
+
+  it("archives a retained close action after refresh races it to unmatched", () => {
+    const state = createInitialState({ now: NOW });
+    const selected = createRecordFromTab(tab(1, 0), {
+      id: "selected",
+      now: NOW,
+    });
+    selected.status = "unmatched";
+    selected.tabId = null;
+    selected.keep = true;
+    const untouched = createRecordFromTab(tab(2, 1), {
+      id: "untouched",
+      now: NOW,
+    });
+    state.records.push(selected, untouched);
+
+    const next = archiveClosedActionRecords(state, ["selected"], {
+      now: LATER,
+    });
+
+    expect(next.records.find(({ id }) => id === "selected")).toMatchObject({
+      status: "closed",
+      tabId: null,
+      closedAt: LATER,
+      retainedEver: true,
+    });
+    expect(next.records.find(({ id }) => id === "untouched")).toEqual(
+      untouched,
+    );
   });
 
   it("clones archived records without passing Array.map indexes as clone options", () => {

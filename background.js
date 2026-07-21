@@ -167,6 +167,25 @@ export function synchronizeState(
   };
 }
 
+/** Converge close actions even when refresh wins the tab-removal event race. */
+export function archiveClosedActionRecords(
+  state,
+  recordIds,
+  { now: timestamp = now() } = {},
+) {
+  const selected = new Set(recordIds);
+  return {
+    ...state,
+    records: state.records.flatMap((record) => {
+      if (!selected.has(record.id) || record.status === "closed")
+        return [record];
+      const closed = closeRecord(record, { now: timestamp });
+      return closed ? [closed] : [];
+    }),
+    updatedAt: timestamp,
+  };
+}
+
 const getState = () => (statePromise ??= loadState());
 
 async function broadcast(state) {
@@ -462,18 +481,20 @@ async function runAction(message) {
   const tabIds = active.map(({ tabId }) => tabId);
   const action = message.action;
   if (
-    [
-      "focus",
-      "close",
-      "reload",
-      "pin",
-      "unpin",
-      "mute",
-      "unmute",
-      "discard",
-    ].includes(action)
+    ["focus", "reload", "pin", "unpin", "mute", "unmute", "discard"].includes(
+      action,
+    )
   ) {
     await dispatchAction(action, active, browser);
+  } else if (action === "close") {
+    await dispatchAction(action, active, browser);
+    await mutate((state) =>
+      archiveClosedActionRecords(
+        state,
+        active.map(({ id }) => id),
+        { now: now() },
+      ),
+    );
   } else if (action === "duplicate") {
     for (const record of active) {
       const tab = await browser.tabs.duplicate(record.tabId);
