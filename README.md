@@ -1,8 +1,16 @@
 # Tabnotes
 
+[![Latest release](https://img.shields.io/github/v/release/sanand0/tabnotes?display_name=tag&sort=semver)](https://github.com/sanand0/tabnotes/releases/latest)
+[![Tests](https://github.com/sanand0/tabnotes/actions/workflows/release.yml/badge.svg)](https://github.com/sanand0/tabnotes/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 Tabnotes is a Chrome and Edge extension for people who keep lots of tabs open. It puts every tab in a searchable side-panel table, lets you add notes and tags, and remembers useful tabs after they close.
 
 Everything stays in your browser. Tabnotes does not read page contents, send data to a server, or require an account.
+
+[Download the latest release](https://github.com/sanand0/tabnotes/releases/latest)
+
+![Tabnotes turns browser tabs into durable, searchable working memory](./submission-assets/final/hero.png)
 
 ## Install
 
@@ -24,6 +32,42 @@ To update, download and extract the new release over the old folder, then click 
 - **Recover after a crash:** Let Edge finish restoring its tabs, then open **Settings** and choose **Recover restored tabs**. Tabnotes reconnects unique matches and leaves ambiguous records untouched.
 
 Tabnotes deliberately avoids guessing when tabs are ambiguous after a browser restart. Such records appear as **Unmatched** so you can reopen or attach them yourself instead of risking the wrong match.
+
+## Built with Codex and GPT-5.6
+
+Tabnotes was created during OpenAI Build Week with GPT-5.6 (`gpt-5.6-sol`) in the Codex CLI.
+
+The collaboration began with a product specification built around explicit invariants: tab identity must survive closing and reopening; URL equality alone must never prove identity; ambiguous restart matches must remain unmatched; browser refreshes must preserve in-progress edits; and older queued TSV writes must never overwrite newer state.
+
+Codex helped:
+
+- Turn the specification into the maintained [`PLAN.md`](./PLAN.md).
+- Design the module and persistence architecture.
+- Write failing tests before production code.
+- Implement the Manifest V3 service worker and side-panel interface.
+- Measure and correct 5,000-record rendering performance.
+- Exercise the extension through the Chrome DevTools Protocol.
+- Diagnose a real crash-recovery failure and convert it into regression tests.
+- Create the automated GitHub release workflow.
+
+I made the key product decisions: local-only data, no inspection of page contents, no server or account, conservative rather than speculative recovery, and visible uncertainty when a match cannot be proved.
+
+Build evidence:
+
+- Primary Codex session: `019f5a20-e97b-7e20-9900-02c7ffe135c4`
+- [Prompts and follow-up sessions](./prompts.md)
+- [Initial working implementation](https://github.com/sanand0/tabnotes/commit/6a6603d)
+- [Crash-recovery implementation](https://github.com/sanand0/tabnotes/commit/d999dde)
+
+### Verification
+
+```bash
+npm ci
+npm test
+npm run check
+```
+
+The project entered Build Week with 127 tests. The `v0.1.1` submission adds a browser-discovered close/recovery race regression, so the current gate contains 128 tests across eight suites, followed by syntax, type, and formatting checks.
 
 ## For contributors
 

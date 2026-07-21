@@ -45,8 +45,16 @@ Done means the unpacked MV3 extension, durable schema, side-panel UI, live TSV p
     - Migrate the existing record model in place, add only the required browser event handlers and permissions, and expose the new table columns without changing the renderer architecture.
     - Verify automated Tabnotes restore through Edge CDP; report native Ctrl+Shift+T separately when browser automation cannot prove the keyboard-native path.
 
+12. [in progress] Prepare and publish the OpenAI Build Week v0.1.1 submission.
+    - Preserve the user-authored README, licence, and prompt history while improving the end-user release story.
+    - Generate schema-validated synthetic data, capture only the real extension in an isolated temporary browser profile, and compose/audit the judge gallery.
+    - Add the reproducible asset and video packages, run every local gate, publish v0.1.1 through the existing workflow, and verify the public ZIP in a second clean profile when feasible.
+
 ## Progress log
 
+- 2026-07-21: Build Week submission baseline confirmed at 127/127 tests; refreshed `origin/main` matched local `main`, GitHub authentication worked, and only the user-authored README, licence, and prompt history were uncommitted.
+- 2026-07-21: Generated and production-validated 24 synthetic records (8 active, 12 closed, 4 unmatched) plus 25 local pages. Isolated capture discovered a real close-versus-refresh race that could turn an intentional close into Unmatched; a focused regression now covers the convergence fix.
+- 2026-07-21: Captured nine real extension states in a disposable Playwright Chromium profile and composed/visually inspected eight metadata-stripped 1500 x 1000 PNGs. The final PII/confidentiality and release verification results are recorded with the submission package.
 - 2026-07-13: Required skills read in full. Repository contains only untracked `prompts.md`; branch has no commits. Edge 149 CDP is reachable at `localhost:9222`.
 - 2026-07-13: Locked the minimal module boundaries: pure model/reconciliation/query/serialization/action helpers, one keyed table renderer, an MV3 service worker, and IndexedDB only for the persisted file handle. Core and UI tests are being written independently before production code.
 - 2026-07-13: Platform probe on Edge 149 found CDP `Extensions.loadUnpacked` support. The side panel will own picker/permission gestures; the service worker will retrieve the IndexedDB handle and write only when `queryPermission({mode: "readwrite"})` is granted, surfacing reauthorization otherwise.

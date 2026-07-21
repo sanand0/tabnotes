@@ -1,5 +1,472 @@
 # tabnotes
 
+## Prepare for OpenAI Build Week, 21 Jul 2026.
+
+<!--
+cd ~/code/tabnotes/
+dev.sh -- codex --yolo --model gpt-5.6-sol --config model_reasoning_effort=medium
+-->
+
+<!-- Source: https://chatgpt.com/c/6a5ef1ab-0888-83e8-a9f6-3a180ea029eb -->
+
+````markdown
+Prepare this repository for the OpenAI Build Week submission. Work autonomously, make sensible decisions, and complete everything possible in this session.
+
+## Objective
+
+Produce a polished, judge-ready Tabnotes repository and publish a verified `v0.1.1` release.
+
+The submission story is:
+
+> Browsers remember URLs. Tabnotes remembers why they mattered.
+
+The most important product differentiators are:
+
+1. Durable browser working memory, not merely tab organization.
+2. Context survives closing and reopening tabs.
+3. Crash recovery is conservative: Tabnotes visibly refuses to guess when identity is ambiguous.
+4. All data remains local. Tabnotes reads no page contents, uses no server, and requires no account.
+5. The project was built and verified through a substantial GPT-5.6 Codex workflow.
+
+## Non-negotiable safeguards
+
+- Treat the current uncommitted `README.md` and `LICENSE` as user-authored work. Preserve and improve them; never discard or overwrite them wholesale.
+- Do not use, inspect, capture, export, or screenshot the current everyday browser profile or its existing Tabnotes data. It contains private information.
+- Use a completely isolated temporary Chrome or Edge profile and only synthetic local pages and records for all submission assets.
+- Do not include real names, email addresses, employers, clients, financial information, messages, URLs, account identifiers, or third-party confidential content.
+- Do not invent or redraw the Tabnotes interface. Gallery images must use screenshots of the actual functioning extension.
+- Do not add submission tooling or dependencies to the packaged browser extension.
+- Do not change production behavior unless a deterministic test reveals a genuine defect that must be fixed.
+- Do not force-push, rewrite history, amend existing commits, delete releases, or publish anything other than `v0.1.1`.
+- Make local commits as useful, but push only after all checks pass.
+- Keep generated browser profiles, caches, raw recordings, and dependencies out of Git.
+- Use plain ASCII punctuation in documentation where practical.
+- If any browser-automation step is genuinely blocked, do not fabricate an output. Complete everything else and document the exact remaining manual command or action.
+
+## 1. Inspect and plan
+
+First:
+
+1. Read the current `README.md`, `LICENSE`, `PLAN.md`, `prompts.md`, `.gitignore`, `manifest.json`, `package.json`, `package-lock.json`, and `.github/workflows/release.yml`.
+2. Check `git status`, the remote state, existing tags/releases, and whether `origin/main` has advanced.
+3. Preserve current local changes.
+4. Add a concise section for this work to `PLAN.md` or the existing planning mechanism, then execute it.
+5. Confirm that no secrets or credentials are present in commands or generated files.
+
+If the remote has unexpectedly diverged, inspect carefully and integrate only through a safe fast-forward or normal rebase. Never force-push.
+
+## 2. Improve the README without disrupting end-user flow
+
+Keep the README primarily for end users.
+
+Near the top, directly below `# Tabnotes`, add only these useful badges:
+
+```markdown
+[![Latest release](https://img.shields.io/github/v/release/sanand0/tabnotes?display_name=tag&sort=semver)](https://github.com/sanand0/tabnotes/releases/latest)
+[![Tests](https://github.com/sanand0/tabnotes/actions/workflows/release.yml/badge.svg)](https://github.com/sanand0/tabnotes/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+```
+
+Verify that every badge URL works.
+
+Add a prominent but restrained link near the introductory privacy paragraph:
+
+```markdown
+[Download the latest release](https://github.com/sanand0/tabnotes/releases/latest)
+```
+
+The Install section already links to the latest release; retain that too.
+
+Preserve the existing wording of the Build Week/Codex section unless correcting factual, ordering, grammar, or link problems. Move `## Built with Codex and GPT-5.6` before `## For contributors` if this improves the end-user flow.
+
+After generating the assets, add one clean real-product hero image near the introduction, only if it is legible and genuinely improves the README:
+
+```markdown
+![Tabnotes turns browser tabs into durable, searchable working memory](./submission-assets/final/hero.png)
+```
+
+Do not fill the README with submission-specific marketing. Keep the detailed gallery, storyboard, and asset instructions under `submission-assets/`.
+
+Ensure the licence is standard MIT text and likely to be recognized by GitHub. Preserve the current copyright holder unless there is a clear formatting issue.
+
+## 3. Create a high-quality `submission-assets/` package
+
+Create a reproducible structure similar to:
+
+```text
+submission-assets/
+  README.md
+  demo/
+    pages/
+    demo-backup.json
+  scripts/
+  source/
+  final/
+    hero.png
+    thumbnail.png
+    gallery-01-working-memory.png
+    gallery-02-context-search.png
+    gallery-03-close-keep-reopen.png
+    gallery-04-recover-without-guessing.png
+    gallery-05-actions-and-fields.png
+    gallery-06-private-portable.png
+    gallery-07-built-with-codex.png       # optional, only if strong
+  video/
+    storyboard.md
+    narration.md
+    recording-checklist.md
+```
+
+Adapt the structure when technically useful, but keep final deliverables easy to find.
+
+### Synthetic demonstration data
+
+Create synthetic local HTML pages and an importable Tabnotes backup designed specifically for judging.
+
+Use approximately 20-30 records across believable but entirely fictional personal workflows such as:
+
+- Research
+- Workshop preparation
+- Weekend travel
+- Home projects
+- Reading
+- Follow-ups
+- Product comparisons
+- Ideas
+
+Example titles:
+
+- Research resilient browser sessions
+- Compare lightweight local databases
+- Weekend cycling route
+- Workshop examples to revisit
+- Home repair checklist
+- Article to discuss next week
+- Follow up next Thursday
+- Notes on local-first software
+- Browser recovery edge cases
+- Reading queue: interface design
+
+Example tags:
+
+- Research
+- Follow-up
+- Ideas
+- Travel
+- Home
+- Reading
+- Workshop
+
+Include useful notes and custom fields so the value is visible when searching. Include active, closed, retained, and unmatched records. Include opener relationships only between synthetic pages.
+
+Generate or validate `demo-backup.json` using the actual production import/schema logic. Add an automated validation test or script proving the fixture is accepted. Do not manually approximate an undocumented format.
+
+Use synthetic local pages with simple original favicons and no third-party logos or trademarks. Prefer `*.localhost` or another clearly local setup.
+
+### Isolated browser capture
+
+Launch a separate temporary Chrome or Edge profile, preferably under `/tmp`, on a different debugging port. Load the unpacked extension from this repository.
+
+Never connect asset automation to the currently running everyday browser profile.
+
+Exercise the actual extension:
+
+- Open the synthetic local pages.
+- Import or otherwise populate the validated synthetic fixture.
+- Demonstrate search by contextual notes/tags.
+- Show editing Notes and Tags.
+- Show active, closed, retained, and unmatched states.
+- Show closing and reopening a retained record.
+- Show Settings and `Recover restored tabs`.
+- Show bulk actions and custom fields.
+- Show JSON/TSV export controls.
+
+Where practical, capture actual before-and-after states. Use real extension screenshots and combine them into explanatory artboards; do not create fake UI.
+
+### Visual design requirements
+
+Every final Devpost image must:
+
+- Be exactly 1500 x 1000 pixels, a 3:2 ratio.
+- Be PNG.
+- Be below 5 MB.
+- Remain understandable when displayed around 300 pixels wide.
+- Use short, high-contrast annotations.
+- Use consistent typography and restrained visual treatment.
+- Emphasize the product UI rather than decorative artwork.
+- Contain no PII, confidential information, or browser-profile residue.
+- Have metadata stripped where practical.
+- Avoid copyrighted music, art, screenshots, logos, or other assets.
+
+Use actual Tabnotes typography and colours where appropriate. A simple light-theme capture is likely most legible.
+
+### Required images
+
+#### `hero.png`
+
+A clean, mostly unannotated screenshot of the actual extension populated with synthetic data. It should work inside the README.
+
+#### `thumbnail.png`
+
+Composition:
+
+- Actual browser/Tabnotes product screenshot is dominant.
+- Headline: `Your browser forgets.`
+- Second line: `Tabnotes doesn't.`
+- Small supporting line: `Search · Annotate · Recover`
+- Show at least one closed record and one unmatched record.
+- No generic AI artwork.
+
+#### Gallery 1: Browser working memory
+
+Message:
+
+> Browser working memory
+
+Show a polished full extension view with synthetic records representing several kinds of work.
+
+#### Gallery 2: Context search
+
+Message:
+
+> Find the thought, not just the URL
+
+Show a search term found through a note, tag, or custom field rather than merely the page title.
+
+#### Gallery 3: Retention
+
+Message:
+
+> Close the tab. Keep the context.
+
+Use a clear two-state composition showing a retained closed record and the same durable record reopened with notes intact.
+
+#### Gallery 4: Recovery
+
+Message:
+
+> Recover without guessing
+
+Show restored/recovered records alongside a deliberately unresolved Unmatched record. Make the conservative behaviour understandable.
+
+#### Gallery 5: Actions and fields
+
+Message:
+
+> Make every tab actionable
+
+Show notes, tags, custom fields, selection, and useful bulk actions without overcrowding the frame.
+
+#### Gallery 6: Privacy and portability
+
+Message:
+
+> Local, private, portable
+
+Show JSON/TSV controls and a concise annotation:
+
+`No page contents · No server · No account`
+
+#### Optional Gallery 7: Codex evidence
+
+Create this only if it is visually strong.
+
+Message:
+
+> Built through evidence, not vibes
+
+Use repository-only evidence such as:
+
+- `PLAN.md`
+- the initial and crash-recovery commits
+- the primary Codex session identifier
+- the 127 passing tests
+- the 5,000-record performance improvement
+
+Do not expose private logs, home-directory paths, system details, tokens, or unrelated terminal history.
+
+### Reproducible tooling
+
+Create scripts that can regenerate the demo fixture and final images.
+
+Prefer the smallest reliable stack. Keep any asset-only package or dependencies nested under `submission-assets/`, or use self-contained `uv` scripts. Do not modify the extension's runtime dependency model.
+
+The scripts should:
+
+1. Start any local synthetic-page server.
+2. Launch or connect to the isolated browser profile.
+3. Load the unpacked extension.
+4. Seed the validated synthetic data.
+5. Capture real UI screenshots.
+6. Compose the final 3:2 artboards.
+7. Verify dimensions and file sizes.
+8. Strip unnecessary metadata.
+9. Run a PII/confidentiality audit over source text and generated fixture files.
+
+Add `submission-assets/README.md` documenting:
+
+- What each final image is for.
+- How it was generated.
+- Exact regeneration commands.
+- Which parts use actual product screenshots.
+- The synthetic-data policy.
+- The PII audit performed.
+- Any manual step still required.
+- Recommended Devpost upload order.
+
+Use the available image-viewing capability to inspect every final image. Iterate on obvious clipping, tiny text, weak hierarchy, unreadable screenshots, or misleading annotations.
+
+### PII and confidentiality audit
+
+Before committing, audit `submission-assets/` for:
+
+- Email-address patterns.
+- Phone-number-like patterns.
+- Real personal names.
+- `Anand`, `Straive`, client names, bank names, private email subjects, and known account identifiers.
+- Absolute home-directory paths.
+- Tokens, secrets, cookies, extension storage, or browser profile files.
+- URLs other than synthetic local URLs and public Tabnotes/OpenAI/GitHub links deliberately used in documentation.
+
+The licence and public repository attribution are exempt from the synthetic-asset name restriction. The visual assets and demo fixture are not.
+
+Record the audit result in `submission-assets/README.md`.
+
+## 4. Prepare the video package
+
+Create judge-focused documents under `submission-assets/video/`.
+
+### `storyboard.md`
+
+Design a 2:30-2:45 public demo with this sequence:
+
+1. Many synthetic tabs as unfinished thoughts.
+2. Open Tabnotes and reveal the durable table.
+3. Search by context in a note/tag.
+4. Add or edit context.
+5. Keep, close, and reopen a record.
+6. Demonstrate recovery without guessing.
+7. Show local export/privacy.
+8. Show Codex evidence, tests, and the real crash-driven iteration.
+9. Return to the product and close with the working-memory proposition.
+
+For every shot include:
+
+- Approximate start/end time.
+- Exact UI state.
+- On-screen action.
+- Narration purpose.
+- Any setup required.
+- Whether it is safe to record from the isolated profile.
+
+### `narration.md`
+
+Write a natural narration under three minutes. It must explicitly cover:
+
+- The problem.
+- The functioning product.
+- Why conservative Unmatched recovery matters.
+- Local-only privacy.
+- How GPT-5.6 in Codex converted explicit invariants into tests and implementation.
+- The 5,000-record performance improvement.
+- The real browser crash that led to the recovery workflow.
+- The current 127-test gate.
+
+Avoid generic hackathon language and exaggerated claims.
+
+### `recording-checklist.md`
+
+Include:
+
+- Use only the isolated synthetic profile.
+- Hide notifications, account avatars, bookmarks, recent files, and desktop details.
+- Record at a readable scale.
+- Keep the final public YouTube video below three minutes.
+- Check audio intelligibility.
+- Verify every URL and title visible in the recording.
+- Verify the build shown is exactly `v0.1.1`.
+- Recommended YouTube title and description.
+- Suggested Devpost upload order.
+
+Do not attempt to publish the video unless a complete reliable recording and authenticated YouTube workflow are already available. Preparing the reproducible state and script is sufficient.
+
+## 5. Publish `v0.1.1`
+
+After the documentation and asset work is complete:
+
+1. Confirm the repository tests pass before changing versions.
+2. Bump the version consistently from `0.1.0` to `0.1.1` in:
+   - `manifest.json`
+   - `package.json`
+   - `package-lock.json`, including all relevant root package entries
+3. Prefer a standard command such as `npm version 0.1.1 --no-git-tag-version` for package files, followed by the manifest update.
+4. Verify all version occurrences intended to represent the release are consistent.
+5. Update examples in release documentation only where they incorrectly imply that `v0.1.0` is current. Do not rewrite historical evidence.
+6. Run:
+   - `npm ci`
+   - `npm test`
+   - `npm run check`
+   - `git diff --check`
+   - any new submission-asset validation and PII-audit commands
+7. Confirm all 127 existing tests still pass, plus any new asset-only validation tests.
+8. Review every staged file. Ensure no profile, cache, secret, PII, raw browser data, or dependency directory is staged.
+9. Create clear commits. A sensible structure is:
+   - README/licence and Build Week submission documentation
+   - Reproducible submission assets
+   - Release `v0.1.1`
+
+   Adjust only when another grouping is cleaner.
+
+10. Push `main` once, after every local commit and verification has succeeded.
+
+The existing workflow should package and publish `v0.1.1` automatically. Do not create a duplicate release manually unless the workflow is conclusively unable to do so and the same verified archive can be published safely.
+
+## 6. Verify the published release
+
+After pushing:
+
+1. Watch the GitHub Actions run for `.github/workflows/release.yml`.
+2. If it fails, diagnose and fix the root cause, rerun all local gates, commit, and push.
+3. Verify that GitHub contains release tag `v0.1.1`.
+4. Verify that it is the latest release and targets the expected final commit.
+5. Download the public release ZIP into `/tmp`.
+6. Run `unzip -t`.
+7. Extract it and verify:
+   - `manifest.json` is at the archive root.
+   - Its version is `0.1.1`.
+   - All required extension files are present.
+   - No source-only submission assets, tests, private data, or development dependencies are in the extension ZIP.
+8. When feasible, install the exact downloaded ZIP contents into another clean temporary browser profile and perform this judge flow:
+   - Open synthetic pages.
+   - Open Tabnotes.
+   - Search.
+   - Edit a note or tag.
+   - Retain and close a record.
+   - Reopen it.
+   - Export JSON or TSV.
+9. Confirm the README badges resolve and the latest-release link points to `v0.1.1`.
+
+If GitHub or browser authentication blocks a final remote step, leave the repository locally complete and report the exact command or click required. Do not claim that anything was published unless verified.
+
+## 7. Final response
+
+Return a concise completion report containing:
+
+- Commits created.
+- Files added or materially changed.
+- Final image filenames and dimensions.
+- Synthetic-data and PII-audit result.
+- Test/check counts.
+- Release workflow URL and result.
+- Public `v0.1.1` release URL.
+- Downloaded-release verification result.
+- Whether the exact ZIP was install-tested.
+- Any genuinely remaining manual tasks, especially video recording/upload.
+- The recommended Devpost thumbnail and gallery upload order.
+
+Do the work now. Do not stop after proposing a plan.
+````
+
 ## Reconcile on start again, 18 Jul 2026
 
 <!--
