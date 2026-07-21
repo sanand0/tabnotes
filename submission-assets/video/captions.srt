@@ -1,0 +1,127 @@
+1
+00:00:01,966 --> 00:00:05,917
+I usually have more than a hundred tabs open. Some are research.
+
+2
+00:00:05,917 --> 00:00:07,184
+Some are reminders.
+
+3
+00:00:07,184 --> 00:00:11,581
+A few have been waiting so long that I have forgotten why they are there.
+
+4
+00:00:12,066 --> 00:00:17,590
+Tabnotes puts every tab in a searchable table in the Chrome or Edge side panel.
+
+5
+00:00:17,590 --> 00:00:21,330
+I can add a note, tags, a next action, or my own fields.
+
+6
+00:00:21,631 --> 00:00:26,130
+Here I search for crash-safe. That phrase is not in the title or URL.
+
+7
+00:00:26,130 --> 00:00:29,183
+It is only in my note. Tabnotes still finds it.
+
+8
+00:00:29,703 --> 00:00:32,579
+Now I mark this tab to keep and close it.
+
+9
+00:00:32,579 --> 00:00:35,815
+The page disappears, but the record stays.
+
+10
+00:00:35,815 --> 00:00:39,499
+When I reopen it, the same note and tags come back.
+
+11
+00:00:39,751 --> 00:00:42,437
+The crash case is deliberately cautious.
+
+12
+00:00:42,437 --> 00:00:46,274
+These two restored workshop pages look equally plausible.
+
+13
+00:00:46,274 --> 00:00:50,341
+Tabnotes leaves them Unmatched. The unique match reconnects.
+
+14
+00:00:50,341 --> 00:00:54,254
+A wrong match would quietly attach my notes to the wrong page.
+
+15
+00:00:54,254 --> 00:00:56,556
+I would rather see the uncertainty.
+
+16
+00:00:57,041 --> 00:00:59,390
+Everything stays in the browser.
+
+17
+00:00:59,390 --> 00:01:04,928
+Tabnotes does not read page contents, send data to a server, or need an account.
+
+18
+00:01:04,928 --> 00:01:07,865
+I can back it up as JSON, or export it as T S V.
+
+19
+00:01:08,295 --> 00:01:11,981
+I built it with G P T five point six in the Codex C L I.
+
+20
+00:01:11,981 --> 00:01:15,487
+The extension itself does not call an AI model.
+
+21
+00:01:15,487 --> 00:01:18,633
+I started with rules rather than screens.
+
+22
+00:01:19,177 --> 00:01:23,725
+A URL alone cannot prove identity. Uncertain matches stay uncertain.
+
+23
+00:01:23,725 --> 00:01:26,578
+Browser refreshes must not destroy an edit.
+
+24
+00:01:26,578 --> 00:01:29,661
+An old file write must not overwrite a newer one.
+
+25
+00:01:29,661 --> 00:01:34,518
+Codex turned these into failing tests, the extension, and browser checks.
+
+26
+00:01:34,991 --> 00:01:39,318
+One test with five thousand records took eight point five seconds to render.
+
+27
+00:01:39,318 --> 00:01:42,293
+We changed the table to render a small moving window.
+
+28
+00:01:42,293 --> 00:01:45,876
+The same test then took a hundred and forty-nine milliseconds.
+
+29
+00:01:46,134 --> 00:01:48,632
+Then the real crash found the recovery gap.
+
+30
+00:01:48,632 --> 00:01:52,518
+And while I was creating these submission images in a clean browser
+
+31
+00:01:52,518 --> 00:01:56,126
+profile, the demo found another close-versus-refresh race.
+
+32
+00:01:56,126 --> 00:01:59,804
+Fair. We fixed it and added the hundred and twenty-eighth test.

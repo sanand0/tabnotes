@@ -72,3 +72,13 @@ Before the submission-asset pass, the project had 127 tests. The isolated browse
 ## For contributors
 
 There is no build step. Load this directory as an unpacked extension, run `npm ci`, then use `npm test` and `npm run check` before submitting changes.
+
+## Reproduce the submission video
+
+The Build Week video uses the exact `v0.1.1` release with synthetic data for product scenes, and public prompts, commits, measurements, and tests for engineering scenes. Generate missing narration and video clips, then stitch the 1080p video with FFmpeg:
+
+```bash
+submission-assets/video/generate-video.sh
+```
+
+The local output is `submission-assets/video/final/tabnotes-build-week.mp4`. It is about 2:01, begins and ends with silent title cards, and contains a default English closed-caption track; the matching sidecar is [`submission-assets/video/captions.srt`](./submission-assets/video/captions.srt). Generated audio, raw captures, intermediate clips, and the final upload file are ignored by Git; the scene script and rendering tools are versioned under [`submission-assets/video/`](./submission-assets/video/).

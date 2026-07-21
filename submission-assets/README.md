@@ -58,4 +58,14 @@ The automated audit scans asset text, fixture data, scripts, SVGs, and documenta
 
 ## Video package
 
-`video/storyboard.md` defines a 2:40 judge flow, `video/narration.md` supplies the under-three-minute narration, and `video/recording-checklist.md` gives the exact prepare, rehearse, record, stop, and cleanup sequence. Recording and YouTube upload remain manual.
+`video/scenes.yaml` is the source of truth for ten narrated scenes and two silent title cards. Generate the complete video with:
+
+```bash
+submission-assets/video/generate-video.sh
+```
+
+The command creates only missing Gemini TTS audio and Playwright product recordings, renders repository-evidence scenes, and stitches them with FFmpeg. It uses direct cuts through the continuous product sequence and short dissolves only when the visual context changes. The output is `video/final/tabnotes-build-week.mp4`: 1920 x 1080, 25 fps, about 2:01, with a default English closed-caption track. `video/captions.srt` is the matching sidecar caption file.
+
+Product claims use the exact public `v0.1.1` release with the synthetic fixture. Engineering claims use public prompts, commits, measurements, regression tests, and a fresh 128-test run. Generated audio, raw recordings, intermediate clips, and the final MP4 are ignored by Git. Use `--force` to rebuild all generated files.
+
+`video/video-plan.md` explains the evidence choice for every scene. `video/scene-script.md` records the measured timeline. YouTube upload remains manual.

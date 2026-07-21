@@ -2,6 +2,8 @@
 
 import fs from "node:fs/promises";
 
+import prettier from "prettier";
+
 import { createInitialState, createRecordFromTab } from "../../src/model.js";
 
 const createdAt = "2026-07-01T09:00:00.000Z";
@@ -23,7 +25,7 @@ const items = [
     "research",
     "Research resilient browser sessions",
     "resilient-sessions",
-    "Map what should survive a restart and what should remain uncertain.",
+    "Map what should survive a restart.",
     ["Research", "Ideas"],
     "Summarize the identity invariants",
     "Now",
@@ -32,7 +34,7 @@ const items = [
     "research",
     "Compare lightweight local databases",
     "compare-databases",
-    "Test crash-safe indexing without adding a remote service.",
+    "Test crash-safe local indexing.",
     ["Research"],
     "Benchmark crash-safe indexing",
     "Now",
@@ -41,7 +43,7 @@ const items = [
     "workshop",
     "Workshop examples to revisit",
     "examples",
-    "Keep the strongest hands-on examples for the afternoon session.",
+    "Choose the two strongest examples.",
     ["Workshop", "Ideas"],
     "Choose two examples",
     "Soon",
@@ -50,7 +52,7 @@ const items = [
     "research",
     "Browser recovery edge cases",
     "recovery-edge-cases",
-    "Check duplicate titles, reordered tabs, and delayed restore behavior.",
+    "Check duplicate tabs after restore.",
     ["Research", "Follow-up"],
     "Add the ambiguous case",
     "Now",
@@ -59,7 +61,7 @@ const items = [
     "research",
     "Notes on local-first software",
     "local-first-notes",
-    "Distill why local ownership changes the trust model.",
+    "Explain why local ownership helps.",
     ["Research", "Reading"],
     "Write a three-line summary",
     "Soon",
@@ -68,7 +70,7 @@ const items = [
     "travel",
     "Weekend cycling route",
     "cycling-route",
-    "Prefer the riverside loop; save the hill route for dry weather.",
+    "Prefer the riverside cycling loop.",
     ["Travel"],
     "Check the morning forecast",
     "Soon",
@@ -77,7 +79,7 @@ const items = [
     "home",
     "Home repair checklist",
     "repair-checklist",
-    "Measure the bracket spacing before collecting tools.",
+    "Measure the bracket spacing first.",
     ["Home", "Follow-up"],
     "Measure bracket spacing",
     "Now",
@@ -86,7 +88,7 @@ const items = [
     "reading",
     "Reading queue: interface design",
     "interface-design",
-    "Start with the chapter on dense tables and progressive disclosure.",
+    "Read the chapter on dense tables.",
     ["Reading"],
     "Read the table chapter",
     "Someday",
@@ -95,7 +97,7 @@ const items = [
     "reading",
     "Article to discuss next week",
     "article-next-week",
-    "Connect the article's attention model to browser working memory.",
+    "Connect the article's attention model.",
     ["Reading", "Follow-up"],
     "Add one discussion question",
     "Soon",
@@ -104,7 +106,7 @@ const items = [
     "followup",
     "Follow up next Thursday",
     "next-thursday",
-    "Revisit the prototype after the synthetic demo is complete.",
+    "Review the prototype next Thursday.",
     ["Follow-up"],
     "Review the prototype",
     "Soon",
@@ -113,7 +115,7 @@ const items = [
     "travel",
     "Packing list for a rainy weekend",
     "rainy-packing",
-    "Bring the compact shell, repair kit, and a dry notebook sleeve.",
+    "Pack the shell and repair kit.",
     ["Travel"],
     "Pack the repair kit",
     "Soon",
@@ -122,7 +124,7 @@ const items = [
     "workshop",
     "Workshop timing checklist",
     "timing-checklist",
-    "Leave ninety seconds for the recovery demonstration.",
+    "Leave time for the recovery demo.",
     ["Workshop"],
     "Run one timed rehearsal",
     "Now",
@@ -131,7 +133,7 @@ const items = [
     "home",
     "Measure hallway shelf",
     "hallway-shelf",
-    "Compare the narrow shelf depth against the marked wall space.",
+    "Confirm the narrow shelf depth.",
     ["Home"],
     "Confirm the final depth",
     "Soon",
@@ -140,7 +142,7 @@ const items = [
     "research",
     "Local-first sync trade-offs",
     "sync-tradeoffs",
-    "Separate portable export from multi-device synchronization.",
+    "Separate export from device sync.",
     ["Research", "Ideas"],
     "List the non-goals",
     "Someday",
@@ -149,7 +151,7 @@ const items = [
     "reading",
     "Accessible table interactions",
     "table-interactions",
-    "Capture keyboard patterns that work in a dense editable grid.",
+    "Test keyboard focus in the table.",
     ["Reading", "Workshop"],
     "Test focus order",
     "Soon",
@@ -158,7 +160,7 @@ const items = [
     "compare",
     "Compare compact tool kits",
     "tool-kits",
-    "Favor the smaller kit if it covers the two common repairs.",
+    "Check the compact kit's bit sizes.",
     ["Home"],
     "Check the bit sizes",
     "Someday",
@@ -167,7 +169,7 @@ const items = [
     "home",
     "Recipes to test this month",
     "recipes",
-    "Choose two flexible recipes that use the same pantry staples.",
+    "Pick two recipes with shared staples.",
     ["Home", "Ideas"],
     "Pick the first recipe",
     "Someday",
@@ -176,7 +178,7 @@ const items = [
     "ideas",
     "Questions for the next prototype",
     "prototype-questions",
-    "What does the interface do when identity cannot be proved?",
+    "Ask how uncertain identity is handled.",
     ["Ideas", "Follow-up"],
     "Rank the open questions",
     "Soon",
@@ -185,7 +187,7 @@ const items = [
     "travel",
     "Route alternatives near the river",
     "river-alternatives",
-    "Keep a shorter return route for a late start.",
+    "Keep a shorter riverside return route.",
     ["Travel"],
     "Mark the shortcut",
     "Someday",
@@ -194,7 +196,7 @@ const items = [
     "reading",
     "Reading notes on attention",
     "attention-notes",
-    "Relate interruption cost to unfinished browser tasks.",
+    "Link interruption cost to open tasks.",
     ["Reading", "Research"],
     "Extract two quotations",
     "Someday",
@@ -203,7 +205,7 @@ const items = [
     "workshop",
     "Restored workshop outline, attempt A",
     "restored-outline-a",
-    "The browser restored two plausible outlines; leave this unresolved.",
+    "Leave both restored outlines open.",
     ["Workshop", "Follow-up"],
     "Resolve manually after recovery",
     "Now",
@@ -212,7 +214,7 @@ const items = [
     "workshop",
     "Restored workshop outline, attempt B",
     "restored-outline-b",
-    "A second plausible outline proves that guessing would be unsafe.",
+    "Do not guess between two outlines.",
     ["Workshop", "Follow-up"],
     "Compare with attempt A",
     "Now",
@@ -221,7 +223,7 @@ const items = [
     "research",
     "Research session after a crash",
     "crash-session",
-    "Preserve the notes even when the original tab association is missing.",
+    "Keep notes when the tab link breaks.",
     ["Research", "Follow-up"],
     "Reattach the unique page",
     "Soon",
@@ -230,7 +232,7 @@ const items = [
     "travel",
     "Travel map after a crash",
     "travel-map",
-    "Keep the route context visible until the correct restored tab is known.",
+    "Keep route context until verified.",
     ["Travel", "Follow-up"],
     "Verify the restored route",
     "Soon",
@@ -378,7 +380,7 @@ await fs.rm(root, { recursive: true, force: true });
 await fs.mkdir(new URL("pages/icons/", root), { recursive: true });
 await fs.writeFile(
   new URL("demo-backup.json", root),
-  `${JSON.stringify(state, null, 2)}\n`,
+  await prettier.format(JSON.stringify(state), { parser: "json" }),
 );
 
 for (const [category, [label, color]] of Object.entries(categories)) {
@@ -394,13 +396,19 @@ for (const [category, title, slug, notes] of items) {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icons/${category}.svg"><style>
 body{margin:0;font:18px/1.55 ui-sans-serif,system-ui;color:#172033;background:#f5f7fb}main{max-width:760px;margin:12vh auto;padding:48px;background:white;border-top:8px solid ${color};box-shadow:0 18px 60px #1720331a}small{color:${color};font-weight:700;letter-spacing:.12em;text-transform:uppercase}h1{font-size:44px;line-height:1.1;margin:.4em 0}p{max-width:58ch;color:#475569}</style></head><body><main><small>${label} - synthetic local demo</small><h1>${title}</h1><p>${notes}</p><p>This page contains fictional demonstration content and is served only from a local isolated profile.</p></main></body></html>\n`;
-  await fs.writeFile(new URL(`pages/${category}/${slug}.html`, root), html);
+  await fs.writeFile(
+    new URL(`pages/${category}/${slug}.html`, root),
+    await prettier.format(html, { parser: "html" }),
+  );
 }
 
 const restored = items[20];
 await fs.writeFile(
   new URL("pages/workshop/restored-outline.html", root),
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Restored workshop outline</title><link rel="icon" href="/icons/workshop.svg"></head><body><h1>Restored workshop outline</h1><p>Synthetic ambiguous recovery target.</p></body></html>\n`,
+  await prettier.format(
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Restored workshop outline</title><link rel="icon" href="/icons/workshop.svg"></head><body><h1>Restored workshop outline</h1><p>Synthetic ambiguous recovery target.</p></body></html>\n`,
+    { parser: "html" },
+  ),
 );
 
 console.log(

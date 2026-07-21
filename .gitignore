@@ -5,3 +5,11 @@ submission-assets/.profile/
 submission-assets/downloads/
 submission-assets/node_modules/
 submission-assets/raw-recordings/
+submission-assets/scripts/__pycache__/
+submission-assets/video/audio/
+submission-assets/video/tts-input/
+submission-assets/video/raw/
+submission-assets/video/motion/
+submission-assets/video/segments/
+submission-assets/video/final/*.mp4
+submission-assets/video/__pycache__/

@@ -79,7 +79,7 @@
       "retainedEver": false,
       "keep": true,
       "fields": {
-        "notes": "Map what should survive a restart and what should remain uncertain.",
+        "notes": "Map what should survive a restart.",
         "tags": ["Research", "Ideas"],
         "next-action": "Summarize the identity invariants",
         "priority": "Now",
@@ -125,7 +125,7 @@
       "retainedEver": false,
       "keep": false,
       "fields": {
-        "notes": "Test crash-safe indexing without adding a remote service.",
+        "notes": "Test crash-safe local indexing.",
         "tags": ["Research"],
         "next-action": "Benchmark crash-safe indexing",
         "priority": "Now",
@@ -171,7 +171,7 @@
       "retainedEver": false,
       "keep": false,
       "fields": {
-        "notes": "Keep the strongest hands-on examples for the afternoon session.",
+        "notes": "Choose the two strongest examples.",
         "tags": ["Workshop", "Ideas"],
         "next-action": "Choose two examples",
         "priority": "Soon",
@@ -217,7 +217,7 @@
       "retainedEver": false,
       "keep": true,
       "fields": {
-        "notes": "Check duplicate titles, reordered tabs, and delayed restore behavior.",
+        "notes": "Check duplicate tabs after restore.",
         "tags": ["Research", "Follow-up"],
         "next-action": "Add the ambiguous case",
         "priority": "Now",
@@ -263,7 +263,7 @@
       "retainedEver": false,
       "keep": false,
       "fields": {
-        "notes": "Distill why local ownership changes the trust model.",
+        "notes": "Explain why local ownership helps.",
         "tags": ["Research", "Reading"],
         "next-action": "Write a three-line summary",
         "priority": "Soon",
@@ -309,7 +309,7 @@
       "retainedEver": false,
       "keep": false,
       "fields": {
-        "notes": "Prefer the riverside loop; save the hill route for dry weather.",
+        "notes": "Prefer the riverside cycling loop.",
         "tags": ["Travel"],
         "next-action": "Check the morning forecast",
         "priority": "Soon",
@@ -355,7 +355,7 @@
       "retainedEver": false,
       "keep": true,
       "fields": {
-        "notes": "Measure the bracket spacing before collecting tools.",
+        "notes": "Measure the bracket spacing first.",
         "tags": ["Home", "Follow-up"],
         "next-action": "Measure bracket spacing",
         "priority": "Now",
@@ -401,7 +401,7 @@
       "retainedEver": false,
       "keep": false,
       "fields": {
-        "notes": "Start with the chapter on dense tables and progressive disclosure.",
+        "notes": "Read the chapter on dense tables.",
         "tags": ["Reading"],
         "next-action": "Read the table chapter",
         "priority": "Someday",
@@ -447,7 +447,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Connect the article's attention model to browser working memory.",
+        "notes": "Connect the article's attention model.",
         "tags": ["Reading", "Follow-up"],
         "next-action": "Add one discussion question",
         "priority": "Soon",
@@ -493,7 +493,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "Revisit the prototype after the synthetic demo is complete.",
+        "notes": "Review the prototype next Thursday.",
         "tags": ["Follow-up"],
         "next-action": "Review the prototype",
         "priority": "Soon",
@@ -539,7 +539,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Bring the compact shell, repair kit, and a dry notebook sleeve.",
+        "notes": "Pack the shell and repair kit.",
         "tags": ["Travel"],
         "next-action": "Pack the repair kit",
         "priority": "Soon",
@@ -585,7 +585,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Leave ninety seconds for the recovery demonstration.",
+        "notes": "Leave time for the recovery demo.",
         "tags": ["Workshop"],
         "next-action": "Run one timed rehearsal",
         "priority": "Now",
@@ -631,7 +631,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "Compare the narrow shelf depth against the marked wall space.",
+        "notes": "Confirm the narrow shelf depth.",
         "tags": ["Home"],
         "next-action": "Confirm the final depth",
         "priority": "Soon",
@@ -677,7 +677,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Separate portable export from multi-device synchronization.",
+        "notes": "Separate export from device sync.",
         "tags": ["Research", "Ideas"],
         "next-action": "List the non-goals",
         "priority": "Someday",
@@ -723,7 +723,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Capture keyboard patterns that work in a dense editable grid.",
+        "notes": "Test keyboard focus in the table.",
         "tags": ["Reading", "Workshop"],
         "next-action": "Test focus order",
         "priority": "Soon",
@@ -769,7 +769,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "Favor the smaller kit if it covers the two common repairs.",
+        "notes": "Check the compact kit's bit sizes.",
         "tags": ["Home"],
         "next-action": "Check the bit sizes",
         "priority": "Someday",
@@ -815,7 +815,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Choose two flexible recipes that use the same pantry staples.",
+        "notes": "Pick two recipes with shared staples.",
         "tags": ["Home", "Ideas"],
         "next-action": "Pick the first recipe",
         "priority": "Someday",
@@ -861,7 +861,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "What does the interface do when identity cannot be proved?",
+        "notes": "Ask how uncertain identity is handled.",
         "tags": ["Ideas", "Follow-up"],
         "next-action": "Rank the open questions",
         "priority": "Soon",
@@ -907,7 +907,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "Keep a shorter return route for a late start.",
+        "notes": "Keep a shorter riverside return route.",
         "tags": ["Travel"],
         "next-action": "Mark the shortcut",
         "priority": "Someday",
@@ -953,7 +953,7 @@
       "retainedEver": true,
       "keep": false,
       "fields": {
-        "notes": "Relate interruption cost to unfinished browser tasks.",
+        "notes": "Link interruption cost to open tasks.",
         "tags": ["Reading", "Research"],
         "next-action": "Extract two quotations",
         "priority": "Someday",
@@ -999,7 +999,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "The browser restored two plausible outlines; leave this unresolved.",
+        "notes": "Leave both restored outlines open.",
         "tags": ["Workshop", "Follow-up"],
         "next-action": "Resolve manually after recovery",
         "priority": "Now",
@@ -1058,7 +1058,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "A second plausible outline proves that guessing would be unsafe.",
+        "notes": "Do not guess between two outlines.",
         "tags": ["Workshop", "Follow-up"],
         "next-action": "Compare with attempt A",
         "priority": "Now",
@@ -1117,7 +1117,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "Preserve the notes even when the original tab association is missing.",
+        "notes": "Keep notes when the tab link breaks.",
         "tags": ["Research", "Follow-up"],
         "next-action": "Reattach the unique page",
         "priority": "Soon",
@@ -1176,7 +1176,7 @@
       "retainedEver": true,
       "keep": true,
       "fields": {
-        "notes": "Keep the route context visible until the correct restored tab is known.",
+        "notes": "Keep route context until verified.",
         "tags": ["Travel", "Follow-up"],
         "next-action": "Verify the restored route",
         "priority": "Soon",
@@ -1217,12 +1217,7 @@
   ],
   "settings": {
     "theme": "light",
-    "view": {
-      "search": "",
-      "status": "all",
-      "filters": [],
-      "sort": null
-    },
+    "view": { "search": "", "status": "all", "filters": [], "sort": null },
     "columns": {
       "order": [
         "select",

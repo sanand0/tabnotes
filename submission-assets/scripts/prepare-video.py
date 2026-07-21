@@ -387,7 +387,7 @@ def run_demo(*, headless: bool, wait: bool, cleanup_on_exit: bool) -> None:
                 for url in RECOVERY_URLS:
                     print(f"  {url}", flush=True)
                 print(
-                    "\nRehearse or record using submission-assets/video/storyboard.md. "
+                    "\nReview submission-assets/video/scene-script.md before recording. "
                     "Do not open another browser profile.",
                     flush=True,
                 )

@@ -1,0 +1,111 @@
+model: gemini-2.5-flash-preview-tts
+speaker: NARRATOR
+voice: Orus
+scenes:
+  - id: "01"
+    slug: title
+    title: Title
+    duration_seconds: 1.7
+    transition_in: 0
+    visual: |
+      Silent dark title card. Show only "Tabnotes" and "Your browser forgets. Tabnotes doesn't."
+    narration: ""
+
+  - id: "02"
+    slug: too-many-tabs
+    title: Why I built it
+    transition_in: 0.35
+    visual: |
+      Build up a synthetic collection of research, workshop, travel, home, and reading tabs. Keep titles and short notes readable.
+    narration: |
+      I usually have more than a hundred tabs open. Some are research. Some are reminders. A few have been waiting so long that I have forgotten why they are there.
+
+  - id: "03"
+    slug: searchable-table
+    title: The table
+    transition_in: 0.22
+    visual: |
+      Open the actual Tabnotes side panel. Pan across Title, Notes, Tags, Next action, and Priority. Continue naturally into the search scene.
+    narration: |
+      Tabnotes puts every tab in a searchable table in the Chrome or Edge side panel. I can add a note, tags, a next action, or my own fields.
+
+  - id: "04"
+    slug: search-context
+    title: Search the note
+    transition_in: 0
+    visual: |
+      Focus the search box and type "crash-safe". Show the matching row with a background highlight. The phrase appears in Notes but not in the title or URL.
+    narration: |
+      Here I search for crash-safe. That phrase is not in the title or URL. It is only in my note. Tabnotes still finds it.
+
+  - id: "05"
+    slug: close-and-reopen
+    title: Close without losing context
+    transition_in: 0
+    visual: |
+      Mark "Research resilient browser sessions" as Keep. Close it, pause on Closed, then reopen the same record with its note and tags intact.
+    narration: |
+      Now I mark this tab to keep and close it. The page disappears, but the record stays. When I reopen it, the same note and tags come back.
+
+  - id: "06"
+    slug: recover-without-guessing
+    title: Recovery
+    transition_in: 0
+    visual: |
+      Show Unmatched records. Open one unique crash page and one ambiguous workshop page. Run recovery. Highlight the uniquely reconnected row with a background color while the ambiguous pair stays Unmatched.
+    narration: |
+      The crash case is deliberately cautious. These two restored workshop pages look equally plausible. Tabnotes leaves them Unmatched. The unique match reconnects. A wrong match would quietly attach my notes to the wrong page. I would rather see the uncertainty.
+
+  - id: "07"
+    slug: local-and-portable
+    title: Local and portable
+    transition_in: 0
+    visual: |
+      Continue in the same side panel. Show Export JSON, Export TSV, Import JSON, and Live TSV. Do not open a file picker.
+    narration: |
+      Everything stays in the browser. Tabnotes does not read page contents, send data to a server, or need an account. I can back it up as JSON, or export it as T S V.
+
+  - id: "08"
+    slug: built-with-codex
+    title: Built with Codex
+    transition_in: 0.28
+    visual: |
+      Show the real public prompt, primary Codex session ID, commits, and the packaged-source search proving that the extension itself calls no AI API.
+    narration: |
+      I built it with G P T five point six in the Codex C L I. The extension itself does not call an AI model. I started with rules rather than screens.
+
+  - id: "09"
+    slug: rules-to-tests
+    title: Rules became tests
+    transition_in: 0
+    visual: |
+      Pair four product invariants with their real Vitest checks. Keep each rule and test readable long enough to scan.
+    narration: |
+      A URL alone cannot prove identity. Uncertain matches stay uncertain. Browser refreshes must not destroy an edit. An old file write must not overwrite a newer one. Codex turned these into failing tests, the extension, and browser checks.
+
+  - id: "10"
+    slug: performance
+    title: Five thousand records
+    transition_in: 0
+    visual: |
+      Animate the measured before state, 8.5 seconds and about 70,000 elements, into the bounded-window result, 149 milliseconds and fewer than 1,800 elements.
+    narration: |
+      One test with five thousand records took eight point five seconds to render. We changed the table to render a small moving window. The same test then took a hundred and forty-nine milliseconds.
+
+  - id: "11"
+    slug: demo-found-a-bug
+    title: The demo found another bug
+    transition_in: 0
+    visual: |
+      Show the real crash-recovery commit, the close-action regression test, and a fresh test run ending at 128 passed.
+    narration: |
+      Then the real crash found the recovery gap. And while I was creating these submission images in a clean browser profile, the demo found another close-versus-refresh race. Fair. We fixed it and added the hundred and twenty-eighth test.
+
+  - id: "12"
+    slug: closing
+    title: Closing
+    duration_seconds: 1.2
+    transition_in: 0.35
+    visual: |
+      Silent dark end card. Show only "Tabnotes" and "Your browser forgets. Tabnotes doesn't."
+    narration: ""
