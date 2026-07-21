@@ -1,2 +1,7 @@
 node_modules/
 artifacts/
+submission-assets/.cache/
+submission-assets/.profile/
+submission-assets/downloads/
+submission-assets/node_modules/
+submission-assets/raw-recordings/
