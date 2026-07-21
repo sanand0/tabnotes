@@ -1,5 +1,26 @@
 # tabnotes
 
+## Reconcile on start again, 18 Jul 2026
+
+<!--
+cd ~/code/tabnotes/
+dev.sh -- codex --yolo --model gpt-5.6-sol --config model_reasoning_effort=medium
+-->
+
+Edge crashed. On restart, I have what you see in artifacts/tabnotes-backup-2026-07-18-23-30-SGT.json. Several unmatched tabs are CLEARLY present.
+
+Is there a problem in the algorithm? Or is there a possibility that the extension is not refreshed? (Unlikely, I think, because I reloaded the extension page `extension://dopejnliofiijpahnjgmmngjmaiehikf/sidepanel.html` a couple of times.)
+
+--- <!-- steering -->
+
+FYI: After a crash, when Edge reopens, it asks me if I want to restore the tabs. I then restore it a few seconds (sometimes a few minutes or longer) later.
+
+---
+
+Create a MINIMAL fix that robustly reconciles the tabs. If you think a button that I can apply after a crash-restart is the best way, that's fine. Any other robust approach works well, too.
+
+<!-- codex resume 019f75e5-0481-74c1-a5ac-2d03c2f51c99 --yolo -->
+
 ## Add README, 18 Jul 2026
 
 <!--

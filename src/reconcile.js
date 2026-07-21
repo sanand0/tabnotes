@@ -1,6 +1,10 @@
 // @ts-check
 
-import { createRecordFromTab, updateRecordFromTab } from "./model.js";
+import {
+  createRecordFromTab,
+  hasUserData,
+  updateRecordFromTab,
+} from "./model.js";
 
 export function buildSnapshots(tabs, groups = []) {
   const byId = new Map(tabs.map((tab) => [tab.id, tab]));
@@ -33,11 +37,14 @@ export function buildSnapshots(tabs, groups = []) {
 function score(candidate, current) {
   const sameUrl = candidate?.url && candidate.url === current?.url;
   const sameTitle = candidate?.title && candidate.title === current?.title;
+  const structure = ["previousUrl", "nextUrl", "openerUrl"].filter(
+    (key) => candidate?.[key] && candidate[key] === current?.[key],
+  ).length;
   const sameNeighbours = ["previousUrl", "nextUrl"].every(
     (key) => candidate?.[key] && candidate[key] === current?.[key],
   );
-  if (sameUrl && sameTitle) return 2;
-  return (sameUrl || sameTitle) && sameNeighbours ? 1 : 0;
+  if (sameUrl && sameTitle) return 10 + structure;
+  return (sameUrl || sameTitle) && sameNeighbours ? 1 + structure : 0;
 }
 
 export function reconcileStartup(
@@ -145,4 +152,61 @@ export function reconcileStartup(
     );
   }
   return { records: next, matches, ambiguous, rejected };
+}
+
+/** Reattach unmatched durable records after the browser restores tabs later. */
+export function reconcileRestoredTabs(
+  records,
+  tabs,
+  { now = new Date().toISOString(), snapshots = new Map() } = {},
+) {
+  const unmatched = records.filter(({ status }) => status === "unmatched");
+  const latestUpdatedAt = unmatched
+    .map(({ updatedAt }) => updatedAt ?? "")
+    .sort()
+    .at(-1);
+  const candidates = unmatched
+    .filter(({ updatedAt }) => (updatedAt ?? "") === latestUpdatedAt)
+    .map((record) => ({ ...structuredClone(record), status: "active" }));
+  const recovered = reconcileStartup(candidates, tabs, { now, snapshots });
+  const recoveredById = new Map(
+    recovered.matches.map(({ recordId }) => [
+      recordId,
+      recovered.records.find(({ id }) => id === recordId),
+    ]),
+  );
+  const matches = [];
+  const conflicts = [];
+  const remove = new Set();
+  for (const match of recovered.matches) {
+    const active = records.find(
+      ({ id, status, tabId }) =>
+        id !== match.recordId && status === "active" && tabId === match.tabId,
+    );
+    if (active && (hasUserData(active) || active.keep || active.retainedEver)) {
+      conflicts.push({
+        tabId: match.tabId,
+        recordId: match.recordId,
+        activeRecordId: active.id,
+      });
+      recoveredById.delete(match.recordId);
+      continue;
+    }
+    if (active) remove.add(active.id);
+    const record = recoveredById.get(match.recordId);
+    record.snapshot = snapshots.get(match.tabId);
+    Object.assign(record.lastKnown, {
+      groupName: record.snapshot?.groupName,
+      groupColor: record.snapshot?.groupColor,
+    });
+    matches.push(match);
+  }
+  return {
+    records: records
+      .filter(({ id }) => !remove.has(id))
+      .map((record) => recoveredById.get(record.id) ?? structuredClone(record)),
+    matches,
+    ambiguous: recovered.ambiguous,
+    conflicts,
+  };
 }

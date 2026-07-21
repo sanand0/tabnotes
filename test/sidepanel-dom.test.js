@@ -136,6 +136,37 @@ describe("side-panel application", () => {
     expect(document.querySelectorAll("tbody tr")).toHaveLength(2);
   });
 
+  test("reconciles restored tabs and reports the result", async () => {
+    let finishRecovery;
+    const recovery = new Promise((resolve) => {
+      finishRecovery = resolve;
+    });
+    const send = vi.fn(async ({ type }) => {
+      if (type === "GET_STATE") return structuredClone(state);
+      if (type === "RECONCILE_RESTORED_TABS") return recovery;
+      return {};
+    });
+    await initializeSidePanel(document, { send });
+
+    const button = /** @type {HTMLButtonElement} */ (
+      document.querySelector("#reconcile-tabs")
+    );
+    expect(button.closest("#settings-dialog")).not.toBeNull();
+    button.click();
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    finishRecovery({ matched: 3, remainingUnmatched: 1 });
+
+    await vi.waitFor(() =>
+      expect(send).toHaveBeenCalledWith({ type: "RECONCILE_RESTORED_TABS" }),
+    );
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(button.hasAttribute("aria-busy")).toBe(false);
+    expect(document.querySelector("#toast")?.textContent).toBe(
+      "Recovered 3 tabs · 1 record remains unmatched",
+    );
+  });
+
   test("title is the primary action and selection count follows row checkboxes", async () => {
     const send = vi.fn(async ({ type }) =>
       type === "GET_STATE" ? structuredClone(state) : {},

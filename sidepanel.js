@@ -534,6 +534,28 @@ export async function initializeSidePanel(
   byId(root, "write-tsv").addEventListener("click", () =>
     post({ type: "WRITE_LIVE_TSV" }, { reload: true }),
   );
+  const reconcileTabs = /** @type {HTMLButtonElement} */ (
+    byId(root, "reconcile-tabs")
+  );
+  reconcileTabs.addEventListener("click", async () => {
+    reconcileTabs.disabled = true;
+    reconcileTabs.setAttribute("aria-busy", "true");
+    try {
+      const result = await post(
+        { type: "RECONCILE_RESTORED_TABS" },
+        { reload: true },
+      );
+      if (result) {
+        const remaining = result.remainingUnmatched ?? 0;
+        notify(
+          `Recovered ${plural(result.matched ?? 0, "tab")} · ${plural(remaining, "record")} ${remaining === 1 ? "remains" : "remain"} unmatched`,
+        );
+      }
+    } finally {
+      reconcileTabs.disabled = false;
+      reconcileTabs.removeAttribute("aria-busy");
+    }
+  });
   byId(root, "export-json").addEventListener("click", async () => {
     const result = await post({ type: "EXPORT_JSON" });
     saveDownload(

@@ -19,7 +19,11 @@ import {
   renameField,
   updateRecordFromTab,
 } from "../src/model.js";
-import { buildSnapshots, reconcileStartup } from "../src/reconcile.js";
+import {
+  buildSnapshots,
+  reconcileRestoredTabs,
+  reconcileStartup,
+} from "../src/reconcile.js";
 
 const NOW = "2026-07-13T10:00:00.000Z";
 const LATER = "2026-07-13T11:00:00.000Z";
@@ -177,6 +181,130 @@ describe("durable records", () => {
 });
 
 describe("restart and crash reconciliation", () => {
+  it("reconciles a delayed browser restore without losing the durable record", () => {
+    const previous = record();
+    previous.fields.notes = "Keep this note";
+    previous.snapshot = buildSnapshots([tab()]).get(tab().id);
+    const unmatched = reconcileStartup([previous], [], { now: LATER }).records;
+    const current = tab({ id: 900 });
+    const temporary = createRecordFromTab(current, {
+      id: "temporary",
+      now: LATER,
+    });
+
+    const result = reconcileRestoredTabs([...unmatched, temporary], [current], {
+      now: LATER,
+      snapshots: buildSnapshots([current]),
+    });
+
+    expect(result.matches).toEqual([
+      { tabId: 900, recordId: "record-1", confidence: "high" },
+    ]);
+    expect(result.records).toHaveLength(1);
+    expect(result.records[0]).toMatchObject({
+      id: "record-1",
+      status: "active",
+      tabId: 900,
+      fields: { notes: "Keep this note" },
+      snapshot: { tabId: 900 },
+    });
+
+    const repeated = reconcileRestoredTabs(result.records, [current], {
+      now: LATER,
+      snapshots: buildSnapshots([current]),
+    });
+    expect(repeated.matches).toEqual([]);
+    expect(repeated.records).toEqual(result.records);
+  });
+
+  it("uses only the newest crash cohort and neighbours to separate duplicate pages", () => {
+    const page = tab({ title: "Same page", url: "https://same.test/" });
+    const latestFirst = {
+      ...record(),
+      status: "unmatched",
+      tabId: null,
+      updatedAt: LATER,
+      snapshot: {
+        url: page.url,
+        title: page.title,
+        previousUrl: "https://before-a.test/",
+        nextUrl: "https://after-a.test/",
+      },
+    };
+    const latestSecond = {
+      ...structuredClone(latestFirst),
+      id: "record-2",
+      snapshot: {
+        url: page.url,
+        title: page.title,
+        previousUrl: "https://before-b.test/",
+        nextUrl: "https://after-b.test/",
+      },
+    };
+    const stale = {
+      ...structuredClone(latestFirst),
+      id: "stale-record",
+      updatedAt: NOW,
+    };
+    const tabs = [page, { ...page, id: 42 }];
+    const snapshots = new Map([
+      [41, { ...latestFirst.snapshot, tabId: 41 }],
+      [42, { ...latestSecond.snapshot, tabId: 42 }],
+    ]);
+    const temporary = tabs.map((current, index) =>
+      createRecordFromTab(current, { id: `temporary-${index}`, now: LATER }),
+    );
+
+    const result = reconcileRestoredTabs(
+      [stale, latestFirst, latestSecond, ...temporary],
+      tabs,
+      { now: LATER, snapshots },
+    );
+
+    expect(result.matches).toEqual([
+      { tabId: 41, recordId: "record-1", confidence: "high" },
+      { tabId: 42, recordId: "record-2", confidence: "high" },
+    ]);
+    expect(result.records.map(({ id }) => id).sort()).toEqual([
+      "record-1",
+      "record-2",
+      "stale-record",
+    ]);
+  });
+
+  it("leaves ambiguous matches and active records with user data untouched", () => {
+    const current = tab({ id: 900 });
+    const first = { ...record(), status: "unmatched", tabId: null };
+    const second = {
+      ...structuredClone(first),
+      id: "record-2",
+    };
+    const temporary = createRecordFromTab(current, {
+      id: "temporary",
+      now: LATER,
+    });
+
+    const ambiguous = reconcileRestoredTabs(
+      [first, second, temporary],
+      [current],
+      { now: LATER, snapshots: buildSnapshots([current]) },
+    );
+    expect(ambiguous.matches).toEqual([]);
+    expect(ambiguous.ambiguous).toHaveLength(1);
+    expect(ambiguous.records).toHaveLength(3);
+
+    temporary.fields.notes = "Added after restore";
+    const conflict = reconcileRestoredTabs([first, temporary], [current], {
+      now: LATER,
+      snapshots: buildSnapshots([current]),
+    });
+    expect(conflict.matches).toEqual([]);
+    expect(conflict.conflicts).toEqual([
+      { tabId: 900, recordId: "record-1", activeRecordId: "temporary" },
+    ]);
+    expect(conflict.records).toHaveLength(2);
+  });
+
   it("reattaches a uniquely high-confidence ordered snapshot match", () => {
     const previous = record();
     previous.snapshot = {

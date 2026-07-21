@@ -21,6 +21,7 @@ To update, download and extract the new release over the old folder, then click 
 - **Keep something:** Mark a record **Keep** when you want Tabnotes to retain it after the tab closes. Deleting a saved record always asks for confirmation.
 - **Back up or move data:** Use **Export JSON** for a complete backup and **Import JSON** to restore or merge it. **Export TSV** creates a spreadsheet-friendly snapshot.
 - **Maintain a live list:** Choose a file under **Live TSV** to keep an automatically updated list of active tabs. Your browser may ask you to approve the file again after a restart.
+- **Recover after a crash:** Let Edge finish restoring its tabs, then open **Settings** and choose **Recover restored tabs**. Tabnotes reconnects unique matches and leaves ambiguous records untouched.
 
 Tabnotes deliberately avoids guessing when tabs are ambiguous after a browser restart. Such records appear as **Unmatched** so you can reopen or attach them yourself instead of risking the wrong match.
 

@@ -23,7 +23,7 @@ import {
   reopenRecord,
   updateRecordFromTab,
 } from "./src/model.js";
-import { reconcileStartup } from "./src/reconcile.js";
+import { reconcileRestoredTabs, reconcileStartup } from "./src/reconcile.js";
 import {
   matchNativeRestoreRecord,
   matchRecentlyClosedSession,
@@ -531,6 +531,34 @@ async function runAction(message) {
 }
 
 async function handleMessage(message) {
+  if (message.type === "RECONCILE_RESTORED_TABS") {
+    const { tabs, groups } = await queryBrowser();
+    const timestamp = now();
+    let summary = {
+      matched: 0,
+      ambiguous: 0,
+      conflicts: 0,
+      remainingUnmatched: 0,
+    };
+    const state = await mutate((state) => {
+      const result = reconcileRestoredTabs(state.records, tabs, {
+        now: timestamp,
+        snapshots: buildOrderedSnapshots(tabs, groups),
+      });
+      state.records = result.records;
+      state.updatedAt = timestamp;
+      summary = {
+        matched: result.matches.length,
+        ambiguous: result.ambiguous.length,
+        conflicts: result.conflicts.length,
+        remainingUnmatched: result.records.filter(
+          ({ status }) => status === "unmatched",
+        ).length,
+      };
+      return state;
+    });
+    return { state, ...summary };
+  }
   if (message.type === "GET_STATE") {
     const [state, context] = await Promise.all([getState(), queryBrowser()]);
     return {
