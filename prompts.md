@@ -7,6 +7,27 @@ cd ~/code/tabnotes/
 dev.sh -- codex --yolo --model gpt-5.6-sol --config model_reasoning_effort=medium
 -->
 
+Edge crashed again. On restart, I have what you see in aartifacts/tabnotes-backup-2026-07-27-07-40-00-SGT.json. Several unmatched tabs are STILL present.
+
+Fix the issue.
+
+Also, I'm no longer using the extension purely in the side panel. I mostly use it as a separate tab, `extension://dopejnliofiijpahnjgmmngjmaiehikf/sidepanel.html`. Add an option to the extension to allow opening it in a separate tab and make that the default. The side panel should still be available, but not the default.
+
+Thirdly, when a window (or sometimes even a tab group) closes, the window is unmatched, not closed. Is that because window close events are not being handled? Can we fix that?
+
+---
+
+Publish a new release, 0.1.2. Commit, push, and check.
+
+<!-- codex resume 019fa0d0-bae4-7801-b947-2e91ebe05ba0 --yolo -->
+
+## Prepare for OpenAI Build Week, 21 Jul 2026.
+
+<!--
+cd ~/code/tabnotes/
+dev.sh -- codex --yolo --model gpt-5.6-sol --config model_reasoning_effort=medium
+-->
+
 <!-- Source: https://chatgpt.com/c/6a5ef1ab-0888-83e8-a9f6-3a180ea029eb -->
 
 ````markdown
