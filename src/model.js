@@ -217,6 +217,7 @@ export function createInitialState({ now = new Date().toISOString() } = {}) {
     records: [],
     settings: {
       theme: "system",
+      launchMode: "tab",
       view: { search: "", status: "all", filters: [], sort: null },
       columns: null,
       liveTsv: {
@@ -316,6 +317,8 @@ export function migrateState(input, { now = new Date().toISOString() } = {}) {
   state.fields ??= createInitialState({ now }).fields;
   state.records ??= [];
   state.settings ??= {};
+  if (!["tab", "side-panel"].includes(state.settings.launchMode))
+    state.settings.launchMode = "tab";
   state.settings.view ??= {
     search: "",
     status: "all",

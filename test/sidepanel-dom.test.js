@@ -167,6 +167,25 @@ describe("side-panel application", () => {
     );
   });
 
+  test("defaults toolbar launch to a tab and saves side-panel mode", async () => {
+    const send = vi.fn(async ({ type }) =>
+      type === "GET_STATE" ? structuredClone(state) : {},
+    );
+    await initializeSidePanel(document, { send });
+
+    const launchMode = /** @type {HTMLSelectElement} */ (
+      document.querySelector("#launch-mode")
+    );
+    expect(launchMode.value).toBe("tab");
+    launchMode.value = "side-panel";
+    launchMode.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(send).toHaveBeenCalledWith({
+      type: "UPDATE_SETTINGS",
+      launchMode: "side-panel",
+    });
+  });
+
   test("title is the primary action and selection count follows row checkboxes", async () => {
     const send = vi.fn(async ({ type }) =>
       type === "GET_STATE" ? structuredClone(state) : {},

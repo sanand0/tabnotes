@@ -191,6 +191,8 @@ describe("restart and crash reconciliation", () => {
       id: "temporary",
       now: LATER,
     });
+    // A replacement can itself become unmatched during a later restore wave.
+    temporary.retainedEver = true;
 
     const result = reconcileRestoredTabs([...unmatched, temporary], [current], {
       now: LATER,
@@ -217,49 +219,48 @@ describe("restart and crash reconciliation", () => {
     expect(repeated.records).toEqual(result.records);
   });
 
-  it("uses only the newest crash cohort and neighbours to separate duplicate pages", () => {
-    const page = tab({ title: "Same page", url: "https://same.test/" });
-    const latestFirst = {
+  it("recovers unmatched records from every restore wave", () => {
+    const firstPage = tab({
+      title: "First restored page",
+      url: "https://first.test/",
+    });
+    const first = {
       ...record(),
       status: "unmatched",
       tabId: null,
+      updatedAt: NOW,
+      snapshot: {
+        url: firstPage.url,
+        title: firstPage.title,
+      },
+    };
+    const secondPage = tab({
+      id: 42,
+      title: "Second restored page",
+      url: "https://second.test/",
+    });
+    const second = {
+      ...structuredClone(first),
+      id: "record-2",
       updatedAt: LATER,
       snapshot: {
-        url: page.url,
-        title: page.title,
-        previousUrl: "https://before-a.test/",
-        nextUrl: "https://after-a.test/",
+        url: secondPage.url,
+        title: secondPage.title,
       },
     };
-    const latestSecond = {
-      ...structuredClone(latestFirst),
-      id: "record-2",
-      snapshot: {
-        url: page.url,
-        title: page.title,
-        previousUrl: "https://before-b.test/",
-        nextUrl: "https://after-b.test/",
-      },
-    };
-    const stale = {
-      ...structuredClone(latestFirst),
-      id: "stale-record",
-      updatedAt: NOW,
-    };
-    const tabs = [page, { ...page, id: 42 }];
+    const tabs = [firstPage, secondPage];
     const snapshots = new Map([
-      [41, { ...latestFirst.snapshot, tabId: 41 }],
-      [42, { ...latestSecond.snapshot, tabId: 42 }],
+      [41, { ...first.snapshot, tabId: 41 }],
+      [42, { ...second.snapshot, tabId: 42 }],
     ]);
     const temporary = tabs.map((current, index) =>
       createRecordFromTab(current, { id: `temporary-${index}`, now: LATER }),
     );
 
-    const result = reconcileRestoredTabs(
-      [stale, latestFirst, latestSecond, ...temporary],
-      tabs,
-      { now: LATER, snapshots },
-    );
+    const result = reconcileRestoredTabs([first, second, ...temporary], tabs, {
+      now: LATER,
+      snapshots,
+    });
 
     expect(result.matches).toEqual([
       { tabId: 41, recordId: "record-1", confidence: "high" },
@@ -268,7 +269,6 @@ describe("restart and crash reconciliation", () => {
     expect(result.records.map(({ id }) => id).sort()).toEqual([
       "record-1",
       "record-2",
-      "stale-record",
     ]);
   });
 
@@ -795,6 +795,7 @@ describe("custom fields and migrations", () => {
       expect.objectContaining({ id: "notes", name: "Notes", type: "longtext" }),
       expect.objectContaining({ id: "tags", name: "Tags", type: "tags" }),
     ]);
+    expect(state.settings.launchMode).toBe("tab");
   });
 
   it.each(["text", "longtext", "tags", "number", "date", "checkbox", "select"])(

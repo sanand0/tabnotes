@@ -160,13 +160,8 @@ export function reconcileRestoredTabs(
   tabs,
   { now = new Date().toISOString(), snapshots = new Map() } = {},
 ) {
-  const unmatched = records.filter(({ status }) => status === "unmatched");
-  const latestUpdatedAt = unmatched
-    .map(({ updatedAt }) => updatedAt ?? "")
-    .sort()
-    .at(-1);
-  const candidates = unmatched
-    .filter(({ updatedAt }) => (updatedAt ?? "") === latestUpdatedAt)
+  const candidates = records
+    .filter(({ status }) => status === "unmatched")
     .map((record) => ({ ...structuredClone(record), status: "active" }));
   const recovered = reconcileStartup(candidates, tabs, { now, snapshots });
   const recoveredById = new Map(
@@ -183,7 +178,13 @@ export function reconcileRestoredTabs(
       ({ id, status, tabId }) =>
         id !== match.recordId && status === "active" && tabId === match.tabId,
     );
-    if (active && (hasUserData(active) || active.keep || active.retainedEver)) {
+    if (
+      active &&
+      (hasUserData(active) ||
+        active.keep ||
+        active.lastClosedAt ||
+        active.lastReopenedAt)
+    ) {
       conflicts.push({
         tabId: match.tabId,
         recordId: match.recordId,

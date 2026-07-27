@@ -17,7 +17,9 @@ Everything stays in your browser. Tabnotes does not read page contents, send dat
 1. Download `tabnotes-vX.Y.Z.zip` from the [latest release](https://github.com/sanand0/tabnotes/releases/latest) and extract it.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
 3. Turn on **Developer mode**, choose **Load unpacked**, and select the extracted folder.
-4. Optionally pin Tabnotes, then click its toolbar button to open the side panel.
+4. Optionally pin Tabnotes, then click its toolbar button to open Tabnotes in a
+   tab. To use the side panel instead, change **Toolbar button opens** in
+   **Settings**.
 
 To update, download and extract the new release over the old folder, then click **Reload** on the browser's extensions page. Your saved records are kept in the browser, not in that folder.
 
@@ -29,7 +31,9 @@ To update, download and extract the new release over the old folder, then click 
 - **Keep something:** Mark a record **Keep** when you want Tabnotes to retain it after the tab closes. Deleting a saved record always asks for confirmation.
 - **Back up or move data:** Use **Export JSON** for a complete backup and **Import JSON** to restore or merge it. **Export TSV** creates a spreadsheet-friendly snapshot.
 - **Maintain a live list:** Choose a file under **Live TSV** to keep an automatically updated list of active tabs. Your browser may ask you to approve the file again after a restart.
-- **Recover after a crash:** Let Edge finish restoring its tabs, then open **Settings** and choose **Recover restored tabs**. Tabnotes reconnects unique matches and leaves ambiguous records untouched.
+- **Recover after a crash:** Tabnotes reconnects unique matches while Edge
+  restores tabs and leaves ambiguous records untouched. If restoration takes
+  longer, open **Settings** and choose **Recover restored tabs**.
 
 Tabnotes deliberately avoids guessing when tabs are ambiguous after a browser restart. Such records appear as **Unmatched** so you can reopen or attach them yourself instead of risking the wrong match.
 

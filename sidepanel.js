@@ -41,6 +41,7 @@ export async function initializeSidePanel(
   if (!state?.records || !state?.fields)
     throw new Error("Tabnotes state is unavailable");
   state.settings ??= {};
+  state.settings.launchMode ??= "tab";
   state.settings.view ??= {
     search: "",
     status: "all",
@@ -286,6 +287,14 @@ export async function initializeSidePanel(
     state.settings.theme = theme.value;
     applyTheme();
     post({ type: "UPDATE_VIEW", theme: theme.value });
+  });
+  const launchMode = /** @type {HTMLSelectElement} */ (
+    byId(root, "launch-mode")
+  );
+  launchMode.value = state.settings.launchMode;
+  launchMode.addEventListener("change", () => {
+    state.settings.launchMode = launchMode.value;
+    post({ type: "UPDATE_SETTINGS", launchMode: launchMode.value });
   });
 
   const renderFields = () => {

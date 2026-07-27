@@ -38,6 +38,7 @@ let mutationQueue = Promise.resolve();
 let refreshTimer;
 let sessionTokenPromise;
 let lastSessionChangedAt = null;
+let crashRecoveryUntil = 0;
 const nativeRestoreTimers = new Map();
 
 export function createViewedThrottle(markViewed, delay = 5_000) {
@@ -186,6 +187,43 @@ export function archiveClosedActionRecords(
   };
 }
 
+/** Apply an authoritative browser tab-removal event before refreshing metadata. */
+export function archiveRemovedTabs(
+  state,
+  tabId,
+  removeInfo,
+  { now: timestamp = now() } = {},
+) {
+  return {
+    ...state,
+    records: state.records.flatMap((record) => {
+      if (
+        record.status !== "active" ||
+        (removeInfo.isWindowClosing
+          ? record.lastKnown.windowId !== removeInfo.windowId
+          : record.tabId !== tabId)
+      )
+        return [record];
+      const closed = closeRecord(record, { now: timestamp });
+      return closed ? [closed] : [];
+    }),
+    updatedAt: timestamp,
+  };
+}
+
+export async function openStandaloneTab(browserApi) {
+  const url = browserApi.runtime.getURL("sidepanel.html");
+  const [existing] = await browserApi.tabs.query({ url });
+  if (!existing) return browserApi.tabs.create({ url });
+  await browserApi.windows.update(existing.windowId, { focused: true });
+  return browserApi.tabs.update(existing.id, { active: true });
+}
+
+export const applyLaunchMode = (browserApi, launchMode) =>
+  browserApi.sidePanel.setPanelBehavior({
+    openPanelOnActionClick: launchMode === "side-panel",
+  });
+
 const getState = () => (statePromise ??= loadState());
 
 async function broadcast(state) {
@@ -286,9 +324,17 @@ async function refresh() {
     getSessionToken(),
   ]);
   await mutate((state) => {
+    const sessionChanged = state.sessionToken !== sessionToken;
     const next = synchronizeState(state, tabs, groups, {
-      trustTabIds: state.sessionToken === sessionToken,
+      trustTabIds: !sessionChanged,
     });
+    if (sessionChanged) crashRecoveryUntil = Date.now() + 60_000;
+    if (Date.now() <= crashRecoveryUntil) {
+      const recovered = reconcileRestoredTabs(next.records, tabs, {
+        snapshots: buildOrderedSnapshots(tabs, groups),
+      });
+      next.records = recovered.records;
+    }
     next.sessionToken = sessionToken;
     return next;
   });
@@ -614,6 +660,19 @@ async function handleMessage(message) {
         { writeTsv: false },
       ),
     };
+  if (message.type === "UPDATE_SETTINGS") {
+    if (!["tab", "side-panel"].includes(message.launchMode))
+      throw new Error(`Unsupported launch mode: ${message.launchMode}`);
+    const state = await mutate(
+      (state) => {
+        state.settings.launchMode = message.launchMode;
+        return state;
+      },
+      { writeTsv: false },
+    );
+    await applyLaunchMode(browser, state.settings.launchMode);
+    return { state };
+  }
   if (message.type === "SAVE_FIELDS")
     return {
       state: await mutate((state) => {
@@ -723,12 +782,18 @@ if (browser?.runtime?.onMessage) {
     );
     return true;
   });
-  browser.action.onClicked.addListener(
-    () =>
-      void browser.sidePanel.open({
-        windowId: browser.windows.WINDOW_ID_CURRENT,
-      }),
-  );
+  browser.action.onClicked.addListener(() => {
+    void getState()
+      .then((state) =>
+        state.settings.launchMode === "tab"
+          ? openStandaloneTab(browser)
+          : undefined,
+      )
+      .catch(console.error);
+  });
+  void getState()
+    .then((state) => applyLaunchMode(browser, state.settings.launchMode))
+    .catch(console.error);
   browser.runtime.onInstalled.addListener(scheduleRefresh);
   browser.runtime.onStartup.addListener(scheduleRefresh);
   for (const event of [
@@ -739,9 +804,7 @@ if (browser?.runtime?.onMessage) {
     browser.tabGroups.onCreated,
     browser.tabGroups.onUpdated,
     browser.tabGroups.onMoved,
-    browser.tabGroups.onRemoved,
     browser.windows.onCreated,
-    browser.windows.onRemoved,
   ])
     event.addListener(scheduleRefresh);
   browser.tabs.onActivated.addListener(
@@ -816,36 +879,38 @@ if (browser?.runtime?.onMessage) {
         scheduleRefresh();
       })().catch(console.error),
   );
-  browser.tabs.onRemoved.addListener(
-    (tabId) =>
-      void (async () => {
-        let retainedId = null;
-        await mutate((state) => {
-          const index = state.records.findIndex(
-            ({ tabId: current, status }) =>
-              status === "active" && current === tabId,
-          );
-          if (index < 0) return state;
-          const closed = closeRecord(state.records[index]);
-          if (closed) {
-            state.records[index] = closed;
-            retainedId = closed.id;
-          } else state.records.splice(index, 1);
-          return state;
-        });
-        if (retainedId) {
-          setTimeout(
-            () => void associateRecentlyClosed(retainedId).catch(console.error),
-            200,
-          );
-          setTimeout(
-            () => void associateRecentlyClosed(retainedId).catch(console.error),
-            900,
-          );
-        }
-        scheduleRefresh();
-      })().catch(console.error),
-  );
+  browser.tabs.onRemoved.addListener((tabId, removeInfo) => {
+    clearTimeout(refreshTimer);
+    void (async () => {
+      let retainedId = null;
+      await mutate((state) => {
+        const record = state.records.find(
+          ({ tabId: current, status }) =>
+            status === "active" && current === tabId,
+        );
+        const next = archiveRemovedTabs(state, tabId, removeInfo);
+        if (
+          record &&
+          next.records.some(
+            ({ id, status }) => id === record.id && status === "closed",
+          )
+        )
+          retainedId = record.id;
+        return next;
+      });
+      if (retainedId) {
+        setTimeout(
+          () => void associateRecentlyClosed(retainedId).catch(console.error),
+          200,
+        );
+        setTimeout(
+          () => void associateRecentlyClosed(retainedId).catch(console.error),
+          900,
+        );
+      }
+      scheduleRefresh();
+    })().catch(console.error);
+  });
   browser.webNavigation.onCreatedNavigationTarget.addListener(
     (details) =>
       void (async () => {

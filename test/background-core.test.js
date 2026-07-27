@@ -3,9 +3,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  applyLaunchMode,
+  archiveRemovedTabs,
   archiveClosedActionRecords,
   buildOrderedSnapshots,
   createViewedThrottle,
+  openStandaloneTab,
   synchronizeState,
 } from "../background.js";
 import { applySmallSettings } from "../src/db.js";
@@ -168,6 +171,64 @@ describe("authoritative browser snapshots", () => {
     );
   });
 
+  it("archives every retained tab when its browser window closes", () => {
+    const state = createInitialState({ now: NOW });
+    const first = createRecordFromTab(tab(1, 0), { id: "first", now: NOW });
+    const second = createRecordFromTab(tab(2, 1), { id: "second", now: NOW });
+    const other = createRecordFromTab(tab(3, 0, { windowId: 2 }), {
+      id: "other",
+      now: NOW,
+    });
+    first.keep = true;
+    second.fields.notes = "retain";
+    state.records.push(first, second, other);
+
+    const next = archiveRemovedTabs(
+      state,
+      1,
+      { isWindowClosing: true, windowId: 1 },
+      { now: LATER },
+    );
+
+    expect(
+      next.records
+        .filter(({ status }) => status === "closed")
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual(["first", "second"]);
+    expect(next.records.find(({ id }) => id === "other")?.status).toBe(
+      "active",
+    );
+  });
+
+  it("archives one retained tab without disturbing its group peers", () => {
+    const state = createInitialState({ now: NOW });
+    const removed = createRecordFromTab(tab(1, 0, { groupId: 8 }), {
+      id: "removed",
+      now: NOW,
+    });
+    removed.keep = true;
+    state.records.push(
+      removed,
+      createRecordFromTab(tab(2, 1, { groupId: 8 }), {
+        id: "peer",
+        now: NOW,
+      }),
+    );
+
+    const next = archiveRemovedTabs(
+      state,
+      1,
+      { isWindowClosing: false, windowId: 1 },
+      { now: LATER },
+    );
+
+    expect(next.records.find(({ id }) => id === "removed")?.status).toBe(
+      "closed",
+    );
+    expect(next.records.find(({ id }) => id === "peer")?.status).toBe("active");
+  });
+
   it("clones archived records without passing Array.map indexes as clone options", () => {
     const state = createInitialState({ now: NOW });
     state.records.push({
@@ -223,5 +284,51 @@ describe("authoritative browser snapshots", () => {
       status: "active",
       tabId: 1,
     });
+  });
+});
+
+describe("toolbar launch behavior", () => {
+  it("opens a new standalone tab when Tabnotes is not already open", async () => {
+    const browser = {
+      runtime: { getURL: vi.fn(() => "chrome-extension://id/sidepanel.html") },
+      tabs: { query: vi.fn().mockResolvedValue([]), create: vi.fn() },
+      windows: { update: vi.fn() },
+    };
+
+    await openStandaloneTab(browser);
+
+    expect(browser.tabs.create).toHaveBeenCalledWith({
+      url: "chrome-extension://id/sidepanel.html",
+    });
+  });
+
+  it("focuses an existing standalone Tabnotes tab", async () => {
+    const browser = {
+      runtime: { getURL: vi.fn(() => "chrome-extension://id/sidepanel.html") },
+      tabs: {
+        query: vi.fn().mockResolvedValue([{ id: 7, windowId: 3 }]),
+        create: vi.fn(),
+        update: vi.fn(),
+      },
+      windows: { update: vi.fn() },
+    };
+
+    await openStandaloneTab(browser);
+
+    expect(browser.windows.update).toHaveBeenCalledWith(3, { focused: true });
+    expect(browser.tabs.update).toHaveBeenCalledWith(7, { active: true });
+    expect(browser.tabs.create).not.toHaveBeenCalled();
+  });
+
+  it("enables browser-managed side-panel clicks only in side-panel mode", async () => {
+    const browser = { sidePanel: { setPanelBehavior: vi.fn() } };
+
+    await applyLaunchMode(browser, "side-panel");
+    await applyLaunchMode(browser, "tab");
+
+    expect(browser.sidePanel.setPanelBehavior.mock.calls).toEqual([
+      [{ openPanelOnActionClick: true }],
+      [{ openPanelOnActionClick: false }],
+    ]);
   });
 });
