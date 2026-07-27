@@ -122,13 +122,13 @@ describe("authoritative browser snapshots", () => {
 
   it("preserves a missing formerly-active record as unmatched", () => {
     const state = createInitialState({ now: NOW });
-    state.records.push(
-      createRecordFromTab(tab(1, 0), {
-        id: "missing",
-        now: NOW,
-        approximateOpenedAt: false,
-      }),
-    );
+    const missing = createRecordFromTab(tab(1, 0), {
+      id: "missing",
+      now: NOW,
+      approximateOpenedAt: false,
+    });
+    missing.snapshot = buildOrderedSnapshots([tab(1, 0)], []).get(1);
+    state.records.push(missing);
 
     const next = synchronizeState(state, [], [], { now: LATER });
     expect(next.records).toEqual([
@@ -254,13 +254,13 @@ describe("authoritative browser snapshots", () => {
 
   it("does not trust a reused tab ID after the browser session changes", () => {
     const state = createInitialState({ now: NOW });
-    state.records.push(
-      createRecordFromTab(tab(1, 0), {
-        id: "previous-session",
-        now: NOW,
-        approximateOpenedAt: false,
-      }),
-    );
+    const previous = createRecordFromTab(tab(1, 0), {
+      id: "previous-session",
+      now: NOW,
+      approximateOpenedAt: false,
+    });
+    previous.snapshot = buildOrderedSnapshots([tab(1, 0)], []).get(1);
+    state.records.push(previous);
 
     const next = synchronizeState(
       state,

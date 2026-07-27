@@ -611,6 +611,8 @@ async function handleMessage(message) {
       const result = reconcileRestoredTabs(state.records, tabs, {
         now: timestamp,
         snapshots: buildOrderedSnapshots(tabs, groups),
+        includeClosed: true,
+        allowExactUrl: true,
       });
       state.records = result.records;
       state.updatedAt = timestamp;

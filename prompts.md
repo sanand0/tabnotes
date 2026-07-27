@@ -1,6 +1,33 @@
 # tabnotes
 
-## Prepare for OpenAI Build Week, 21 Jul 2026.
+## Restart, 28 Jul 2026
+
+<!--
+cd ~/code/tabnotes/
+dev.sh -- codex --yolo --model gpt-5.6-sol --config model_reasoning_effort=medium
+-->
+
+On Edge restart, I have what you see in tabnotes-backup-2026-07-28-07-05-SGT.json. Several unmatched tabs are STILL present.
+
+Fix the issue. Note that you tried this twice already, but it's still happening. Check out the last 2 sessions (e.g. via logs in ~/.codex/):
+
+019fa0d0-bae4-7801-b947-2e91ebe05ba0
+019f75e5-0481-74c1-a5ac-2d03c2f51c99
+
+How come the unmatched tabs are still present? Note that they're showing as closed right now.
+Feel free to use CDP if it'll help in any way.
+
+Think about this - and other kinds of restart issues and see how you can handle this.
+Ask me if you need me to take a call.
+Make sure that "Recover restored tabs" handles this well - in simple, robust, and reliable ways.
+
+---
+
+Update to v0.1.3 and commit. No need to push - I'll do that.
+
+<!-- codex resume 019fa5d8-9572-7101-86fd-d5d579aa5fe6 --yolo -->
+
+## Crash recovery, 27 Jul 2026
 
 <!--
 cd ~/code/tabnotes/
@@ -21,7 +48,7 @@ Publish a new release, 0.1.2. Commit, push, and check.
 
 <!-- codex resume 019fa0d0-bae4-7801-b947-2e91ebe05ba0 --yolo -->
 
-## Prepare for OpenAI Build Week, 21 Jul 2026.
+## Prepare for OpenAI Build Week, 21 Jul 2026
 
 <!--
 cd ~/code/tabnotes/

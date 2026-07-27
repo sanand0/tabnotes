@@ -6,6 +6,16 @@ import {
   updateRecordFromTab,
 } from "./model.js";
 
+// A tabs.onCreated record that vanished before its first authoritative refresh
+// carries no user or browser history worth preserving as an unmatched record.
+const isProvisional = (record) =>
+  record.snapshot == null &&
+  record.openedAtApproximate === false &&
+  !record.keep &&
+  !hasUserData(record) &&
+  !record.lastClosedAt &&
+  !record.lastReopenedAt;
+
 export function buildSnapshots(tabs, groups = []) {
   const byId = new Map(tabs.map((tab) => [tab.id, tab]));
   const groupById = new Map(groups.map((group) => [group.id, group]));
@@ -34,7 +44,7 @@ export function buildSnapshots(tabs, groups = []) {
   return snapshots;
 }
 
-function score(candidate, current) {
+function score(candidate, current, { allowExactUrl = false } = {}) {
   const sameUrl = candidate?.url && candidate.url === current?.url;
   const sameTitle = candidate?.title && candidate.title === current?.title;
   const structure = ["previousUrl", "nextUrl", "openerUrl"].filter(
@@ -44,6 +54,7 @@ function score(candidate, current) {
     (key) => candidate?.[key] && candidate[key] === current?.[key],
   );
   if (sameUrl && sameTitle) return 10 + structure;
+  if (allowExactUrl && sameUrl) return 1;
   return (sameUrl || sameTitle) && sameNeighbours ? 1 + structure : 0;
 }
 
@@ -54,8 +65,14 @@ export function reconcileStartup(
     now = new Date().toISOString(),
     snapshots = new Map(),
     createId = () => crypto.randomUUID(),
+    allowExactUrl = false,
   } = {},
 ) {
+  const provisional = new Set(
+    records
+      .filter((record) => record.status === "active" && isProvisional(record))
+      .map(({ id }) => id),
+  );
   const next = records.map((record) =>
     record.status === "active"
       ? {
@@ -81,6 +98,7 @@ export function reconcileStartup(
           score: score(
             record.snapshot ?? record.lastKnown,
             snapshots.get(tab.id) ?? {},
+            { allowExactUrl: allowExactUrl && provisional.has(record.id) },
           ),
         }))
         .sort((a, b) => b.score - a.score),
@@ -151,19 +169,44 @@ export function reconcileStartup(
       }),
     );
   }
-  return { records: next, matches, ambiguous, rejected };
+  return {
+    records: next.filter(
+      ({ id, status }) => status !== "unmatched" || !provisional.has(id),
+    ),
+    matches,
+    ambiguous,
+    rejected,
+  };
 }
 
 /** Reattach unmatched durable records after the browser restores tabs later. */
 export function reconcileRestoredTabs(
   records,
   tabs,
-  { now = new Date().toISOString(), snapshots = new Map() } = {},
+  {
+    now = new Date().toISOString(),
+    snapshots = new Map(),
+    includeClosed = false,
+    allowExactUrl = false,
+  } = {},
 ) {
+  const candidateStatuses = new Set([
+    "unmatched",
+    ...(includeClosed ? ["closed"] : []),
+  ]);
   const candidates = records
-    .filter(({ status }) => status === "unmatched")
-    .map((record) => ({ ...structuredClone(record), status: "active" }));
-  const recovered = reconcileStartup(candidates, tabs, { now, snapshots });
+    .filter(({ status }) => candidateStatuses.has(status))
+    .map((record) => ({
+      ...structuredClone(record),
+      status: "active",
+      tabId: null,
+      closedAt: null,
+    }));
+  const recovered = reconcileStartup(candidates, tabs, {
+    now,
+    snapshots,
+    allowExactUrl,
+  });
   const recoveredById = new Map(
     recovered.matches.map(({ recordId }) => [
       recordId,
@@ -172,7 +215,10 @@ export function reconcileRestoredTabs(
   );
   const matches = [];
   const conflicts = [];
-  const remove = new Set();
+  const recoveredIds = new Set(recovered.records.map(({ id }) => id));
+  const remove = new Set(
+    candidates.filter(({ id }) => !recoveredIds.has(id)).map(({ id }) => id),
+  );
   for (const match of recovered.matches) {
     const active = records.find(
       ({ id, status, tabId }) =>

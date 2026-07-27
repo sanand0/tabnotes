@@ -181,6 +181,15 @@ describe("durable records", () => {
 });
 
 describe("restart and crash reconciliation", () => {
+  it("drops a snapshot-less provisional tab that vanished during restore", () => {
+    const provisional = record();
+    expect(provisional.snapshot).toBeNull();
+
+    const result = reconcileStartup([provisional], [], { now: LATER });
+
+    expect(result.records).toEqual([]);
+  });
+
   it("reconciles a delayed browser restore without losing the durable record", () => {
     const previous = record();
     previous.fields.notes = "Keep this note";
@@ -272,9 +281,73 @@ describe("restart and crash reconciliation", () => {
     ]);
   });
 
+  it("recovers a closed pre-crash identity and removes its restore shadow", () => {
+    const previous = record();
+    previous.fields.notes = "Keep the original identity";
+    previous.snapshot = {
+      url: previous.lastKnown.url,
+      title: previous.lastKnown.title,
+      previousUrl: "https://before.test/",
+      nextUrl: "https://after.test/",
+    };
+    const closed = closeRecord(previous, { now: LATER });
+    const current = tab({ id: 900, title: "Title changed after restore" });
+    const shadow = createRecordFromTab(tab(), {
+      id: "restore-shadow",
+      now: LATER,
+      approximateOpenedAt: false,
+    });
+    shadow.status = "unmatched";
+    shadow.tabId = null;
+    shadow.retainedEver = true;
+    const temporary = createRecordFromTab(current, {
+      id: "temporary",
+      now: LATER,
+    });
+
+    const result = reconcileRestoredTabs(
+      [closed, shadow, temporary],
+      [current],
+      {
+        now: LATER,
+        snapshots: new Map([
+          [
+            current.id,
+            {
+              url: current.url,
+              title: current.title,
+              previousUrl: "https://before.test/",
+              nextUrl: "https://after.test/",
+            },
+          ],
+        ]),
+        includeClosed: true,
+        allowExactUrl: true,
+      },
+    );
+
+    expect(result.matches).toEqual([
+      { tabId: 900, recordId: "record-1", confidence: "high" },
+    ]);
+    expect(result.records).toEqual([
+      expect.objectContaining({
+        id: "record-1",
+        status: "active",
+        tabId: 900,
+        closedAt: null,
+        fields: { notes: "Keep the original identity" },
+      }),
+    ]);
+  });
+
   it("leaves ambiguous matches and active records with user data untouched", () => {
     const current = tab({ id: 900 });
-    const first = { ...record(), status: "unmatched", tabId: null };
+    const first = {
+      ...record(),
+      status: "unmatched",
+      tabId: null,
+      snapshot: buildSnapshots([tab()]).get(tab().id),
+    };
     const second = {
       ...structuredClone(first),
       id: "record-2",
@@ -573,7 +646,9 @@ describe("restart and crash reconciliation", () => {
   });
 
   it("marks a formerly active record unmatched when its tab is absent", () => {
-    const result = reconcileStartup([record()], [], {
+    const previous = record();
+    previous.snapshot = buildSnapshots([tab()]).get(tab().id);
+    const result = reconcileStartup([previous], [], {
       now: LATER,
       snapshots: new Map(),
       createId: () => "unused",
