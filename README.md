@@ -26,8 +26,9 @@ To update, download and extract the new release over the old folder, then click 
 ## Use it
 
 - **Find a tab:** Search by title, URL, note, tag, or other custom field. Use the status buttons and column filters to narrow the table.
-- **Add context:** Edit **Notes** or **Tags** directly in a row. Open **Settings** to add fields, choose visible columns, or change the theme.
-- **Act on tabs:** Select one or more rows, choose an action such as focus, close, reload, pin, or copy URLs, then click **Apply**. A row's **More** menu includes grouping and window actions; clicking a closed tab's title reopens it.
+- **Add context:** Edit **Notes** or **Tags** directly in a row. Open **Settings** (the gear icon) to add fields, choose visible columns, or change the theme.
+- **Put tabs to sleep:** Click a tab's 🟢 (awake) in the **Sleep** column to free its memory; it turns ⭕ (asleep). Click again to wake it.
+- **Act on tabs:** Select one or more rows, choose an action such as focus, sleep, close, reload, pin, or copy URLs, then click **Apply**. **Delete** (or the Delete key) permanently removes the selected records. Press `/` to jump to search. A row's **More** menu includes grouping and window actions; clicking a closed tab's title reopens it.
 - **Keep something:** Mark a record **Keep** when you want Tabnotes to retain it after the tab closes. Deleting a saved record always asks for confirmation.
 - **Back up or move data:** Use **Export JSON** for a complete backup and **Import JSON** to restore or merge it. **Export TSV** creates a spreadsheet-friendly snapshot.
 - **Maintain a live list:** Choose a file under **Live TSV** to keep an automatically updated list of active tabs. Your browser may ask you to approve the file again after a restart.

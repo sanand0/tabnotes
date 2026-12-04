@@ -69,11 +69,23 @@ beforeEach(async () => {
 });
 
 describe("side-panel application", () => {
-  test("combines navigation controls in the header with labelled status icons", () => {
+  test("combines search, status, selection actions, and settings in one header", () => {
     const header = document.querySelector("header");
-    expect(header?.querySelector(".query-bar")).not.toBeNull();
-    expect(header?.querySelector(".action-bar")).not.toBeNull();
-    expect(document.querySelector("main .query-bar")).toBeNull();
+    for (const selector of [
+      "#global-search",
+      "#status-filters",
+      "#bulk-action",
+      "#delete-records",
+      "#settings-button",
+    ])
+      expect(header?.querySelector(selector)).not.toBeNull();
+    expect(document.querySelector("#clear-filters")).toBeNull();
+    expect(
+      document.querySelector('#bulk-action option[value="delete"]'),
+    ).toBeNull();
+    expect(
+      document.querySelector("#settings-button")?.getAttribute("aria-label"),
+    ).toBe("Settings");
     expect(
       [...document.querySelectorAll("#status-filters button")].map((button) =>
         button.textContent.trim(),
@@ -130,10 +142,44 @@ describe("side-panel application", () => {
       document.querySelector('[data-status="active"]')
     ).click();
     expect(document.querySelectorAll("tbody tr")).toHaveLength(0);
+    search.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
     /** @type {HTMLButtonElement} */ (
-      document.querySelector("#clear-filters")
+      document.querySelector('[data-status="all"]')
     ).click();
     expect(document.querySelectorAll("tbody tr")).toHaveLength(2);
+  });
+
+  test("Delete button removes the selection after confirmation", async () => {
+    const send = vi.fn(async ({ type }) =>
+      type === "GET_STATE" ? structuredClone(state) : {},
+    );
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    );
+    await initializeSidePanel(document, { send });
+    const remove = /** @type {HTMLButtonElement} */ (
+      document.querySelector("#delete-records")
+    );
+    expect(remove.disabled).toBe(true);
+    /** @type {HTMLInputElement} */ (
+      document.querySelector('[data-record-id="two"] [data-select-row]')
+    ).click();
+    expect(remove.disabled).toBe(false);
+    remove.click();
+    await vi.waitFor(() =>
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: "RUN_ACTION",
+          action: "delete",
+          recordIds: ["two"],
+          confirmed: true,
+        }),
+      ),
+    );
+    vi.unstubAllGlobals();
   });
 
   test("reconciles restored tabs and reports the result", async () => {

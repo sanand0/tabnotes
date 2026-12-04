@@ -1,6 +1,7 @@
 // @ts-check
 
 const systemColumns = [
+  { id: "sleep", name: "Sleep", type: "checkbox", width: 72 },
   { id: "title", name: "Title", type: "text", width: 280 },
   {
     id: "status",
@@ -20,7 +21,6 @@ const systemColumns = [
   { id: "index", name: "Index", type: "number", width: 62 },
   { id: "pinned", name: "Pinned", type: "checkbox", width: 66 },
   { id: "muted", name: "Muted", type: "checkbox", width: 66 },
-  { id: "discarded", name: "Discarded", type: "checkbox", width: 78 },
   { id: "hasData", name: "Has data", type: "checkbox", width: 76 },
 ];
 export const TABLE_COLUMNS = systemColumns;
@@ -41,6 +41,10 @@ const valueFor = (record, id) => {
     pinned: record.pinned ?? record.lastKnown?.pinned,
     muted: record.muted ?? record.lastKnown?.muted,
     discarded: record.discarded ?? record.lastKnown?.discarded,
+    sleep:
+      record.status === "active"
+        ? Boolean(record.discarded ?? record.lastKnown?.discarded)
+        : null,
     openedFrom: record.openedFromTitle || record.openedFromUrl || "",
     hasData: Object.values(record.fieldValues ?? record.fields ?? {}).some(
       (value) =>
@@ -200,8 +204,17 @@ export function mountTable(
   const legacyColumns =
     Array.isArray(columnSettings.order) &&
     !columnSettings.order.includes("openedFrom");
+  // Saved layouts predate the Sleep column: place it just before Title.
+  const savedOrder =
+    Array.isArray(columnSettings.order) &&
+    !columnSettings.order.includes("sleep")
+      ? columnSettings.order.flatMap((id) =>
+          id === "title" ? ["sleep", id] : [id],
+        )
+      : columnSettings.order;
   let settings = {
-    order: columnSettings.order ?? [
+    order: savedOrder ?? [
+      "sleep",
       "title",
       ...fields.map(({ id }) => id),
       "group",
@@ -216,7 +229,6 @@ export function mountTable(
       "index",
       "pinned",
       "muted",
-      "discarded",
       "hasData",
     ],
     hidden: [
@@ -231,7 +243,6 @@ export function mountTable(
           "index",
           "pinned",
           "muted",
-          "discarded",
           "hasData",
         ]),
         ...(legacyColumns ? ["openedFrom"] : []),
@@ -276,6 +287,7 @@ export function mountTable(
     "mute",
     "unmute",
     "discard",
+    "wake",
     "close",
     "copy-urls",
     "keep",
@@ -300,6 +312,8 @@ export function mountTable(
         "move-new-window": "Move to new window",
         "group-existing": "Add to group",
         "group-new": "Create group",
+        discard: "Sleep",
+        wake: "Wake",
       }[action] ?? action;
     button.addEventListener("click", () => {
       onAction?.(action, menuTargets);
@@ -359,6 +373,7 @@ export function mountTable(
       "mute",
       "unmute",
       "discard",
+      "wake",
       "close",
       "move-window",
       "move-new-window",
@@ -446,6 +461,26 @@ export function mountTable(
   };
   const fillSystemCell = (cell, record, column) => {
     cell.replaceChildren();
+    if (column.id === "sleep") {
+      const asleep = valueFor(record, "sleep");
+      if (asleep === null) return;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "sleep-toggle";
+      toggle.dataset.sleepToggle = "";
+      toggle.dataset.asleep = String(asleep);
+      toggle.textContent = asleep ? "⭕" : "🟢";
+      toggle.title = asleep ? "Asleep" : "Awake";
+      toggle.setAttribute(
+        "aria-label",
+        `${asleep ? "Asleep" : "Awake"}: ${asleep ? "wake" : "sleep"} ${valueFor(record, "title") || "tab"}`,
+      );
+      toggle.addEventListener("click", () =>
+        onAction?.(asleep ? "wake" : "discard", [record.id]),
+      );
+      cell.append(toggle);
+      return;
+    }
     if (column.id === "title") {
       const wrap = document.createElement("div");
       wrap.className = "cell-title";

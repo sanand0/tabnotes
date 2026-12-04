@@ -527,9 +527,16 @@ async function runAction(message) {
   const tabIds = active.map(({ tabId }) => tabId);
   const action = message.action;
   if (
-    ["focus", "reload", "pin", "unpin", "mute", "unmute", "discard"].includes(
-      action,
-    )
+    [
+      "focus",
+      "reload",
+      "pin",
+      "unpin",
+      "mute",
+      "unmute",
+      "discard",
+      "wake",
+    ].includes(action)
   ) {
     await dispatchAction(action, active, browser);
   } else if (action === "close") {

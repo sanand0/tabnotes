@@ -135,9 +135,9 @@ describe("generic table editing and stable refresh", () => {
     ).toContain("360");
     expect(
       [...host.querySelectorAll("thead [data-column-id]")]
-        .slice(0, 3)
+        .slice(0, 4)
         .map((node) => node.getAttribute("data-column-id")),
-    ).toEqual(["title", "long", "tags"]);
+    ).toEqual(["sleep", "title", "long", "tags"]);
 
     const titleHeader = /** @type {HTMLElement} */ (
       host.querySelector('[data-column-id="title"]')
@@ -163,6 +163,37 @@ describe("generic table editing and stable refresh", () => {
         hidden: expect.arrayContaining(["tags"]),
       }),
     );
+  });
+
+  test("sleep column shows awake/asleep state for active tabs and toggles it", () => {
+    const onAction = vi.fn();
+    const host = document.body.appendChild(document.createElement("main"));
+    mountTable(host, {
+      records: [
+        records[0],
+        makeRecord("b", { discarded: true }),
+        makeRecord("closed", { status: "closed", tabId: null }),
+      ],
+      fields,
+      onAction,
+    });
+    const toggle = (id) =>
+      /** @type {HTMLButtonElement|null} */ (
+        host.querySelector(`[data-record-id="${id}"] [data-sleep-toggle]`)
+      );
+    expect([toggle("a")?.textContent, toggle("a")?.title]).toEqual([
+      "🟢",
+      "Awake",
+    ]);
+    expect([toggle("b")?.textContent, toggle("b")?.title]).toEqual([
+      "⭕",
+      "Asleep",
+    ]);
+    expect(toggle("closed")).toBeNull();
+    toggle("a")?.click();
+    expect(onAction).toHaveBeenLastCalledWith("discard", ["a"]);
+    toggle("b")?.click();
+    expect(onAction).toHaveBeenLastCalledWith("wake", ["b"]);
   });
 
   test("allows near-collapsed columns and marks archived record statuses with icons", () => {
@@ -378,6 +409,9 @@ describe("title, bulk, and context actions", () => {
       emptyCustomFields: true,
       newOpenedAt: true,
     });
+    browser.tabs.reload.mockClear();
+    await dispatchAction("wake", [records[1]], browser);
+    expect(browser.tabs.reload).toHaveBeenCalledWith(12);
   });
 });
 

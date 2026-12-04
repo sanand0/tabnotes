@@ -55,12 +55,23 @@ export async function initializeSidePanel(
   const resultCount = byId(root, "result-count");
   const selectedCount = byId(root, "selected-count");
   const toast = byId(root, "toast");
+  const bulkAction = /** @type {HTMLSelectElement} */ (
+    byId(root, "bulk-action")
+  );
+  const runBulk = /** @type {HTMLButtonElement} */ (
+    byId(root, "run-bulk-action")
+  );
+  const deleteButton = /** @type {HTMLButtonElement} */ (
+    byId(root, "delete-records")
+  );
 
+  let toastTimer;
   const notify = (message, error = false) => {
     toast.textContent = message;
     toast.hidden = false;
     toast.classList.toggle("error", error);
-    setTimeout(() => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       toast.hidden = true;
     }, 3500);
   };
@@ -103,6 +114,14 @@ export async function initializeSidePanel(
   const updateCounts = (records) => {
     resultCount.textContent = plural(records.length, "result");
     selectedCount.textContent = `${selected.length} selected`;
+    selectedCount.hidden = selected.length === 0;
+    const none = selected.length === 0;
+    bulkAction.disabled = none;
+    runBulk.disabled = none || !bulkAction.value;
+    deleteButton.disabled = none;
+    deleteButton.title = none
+      ? "Select records to delete"
+      : `Permanently delete ${plural(selected.length, "record")} (Delete key)`;
   };
   const persistView = () =>
     post({
@@ -244,28 +263,41 @@ export async function initializeSidePanel(
       refreshQuery();
     });
   }
-  byId(root, "clear-filters").addEventListener("click", () => {
-    view().search = "";
-    view().status = "all";
-    view().filters = [];
-    view().sort = null;
+  search.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !search.value) return;
+    event.preventDefault();
     search.value = "";
-    root
-      .querySelectorAll("[data-status]")
-      .forEach((item) =>
-        item.setAttribute(
-          "aria-pressed",
-          String(item.getAttribute("data-status") === "all"),
-        ),
-      );
-    state.settings.columns = { ...state.settings.columns };
-    persistView();
-    mount();
+    search.dispatchEvent(new Event("input"));
   });
-  byId(root, "run-bulk-action").addEventListener("click", () => {
-    const action = /** @type {HTMLSelectElement} */ (byId(root, "bulk-action"))
-      .value;
-    if (action) runAction(action, selected);
+  bulkAction.addEventListener("change", () => {
+    runBulk.disabled = !selected.length || !bulkAction.value;
+  });
+  runBulk.addEventListener("click", async () => {
+    const action = bulkAction.value;
+    if (!action) return;
+    await runAction(action, selected);
+    bulkAction.value = "";
+    updateCounts(visibleRecords());
+  });
+  deleteButton.addEventListener("click", () => runAction("delete", selected));
+  const editing = (target) =>
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      ["TEXTAREA", "SELECT"].includes(target.tagName) ||
+      (target instanceof HTMLInputElement &&
+        !["checkbox", "radio", "button"].includes(target.type)));
+  root.addEventListener("keydown", (event) => {
+    const keyEvent = /** @type {KeyboardEvent} */ (event);
+    if (keyEvent.ctrlKey || keyEvent.metaKey || keyEvent.altKey) return;
+    if (editing(keyEvent.target) || root.querySelector("dialog[open]")) return;
+    if (keyEvent.key === "/") {
+      keyEvent.preventDefault();
+      search.focus();
+      search.select();
+    } else if (keyEvent.key === "Delete" && selected.length) {
+      keyEvent.preventDefault();
+      runAction("delete", selected);
+    }
   });
 
   const settingsDialog = /** @type {HTMLDialogElement} */ (
@@ -448,7 +480,9 @@ export async function initializeSidePanel(
     list.replaceChildren();
     const columns = [...TABLE_COLUMNS, ...state.fields];
     const order = [
-      ...(state.settings.columns?.order ?? columns.map(({ id }) => id)),
+      ...(table?.getSettings().order ??
+        state.settings.columns?.order ??
+        columns.map(({ id }) => id)),
       ...columns.map(({ id }) => id),
     ].filter(
       (id, index, all) =>

@@ -1,5 +1,29 @@
 # tabnotes
 
+## Tab sleeping, 04 Dec 2026
+
+<!--
+cd ~/code/tabnotes
+claude --model opus --effort medium
+-->
+
+Add a column that lets me put tabs to sleep. It should show the tab's sleep status as 🟢 (tooltip: Awake) or 🔴 (tooltip: Asleep). Clicking on it should toggle the state.
+
+Also, improve the look and feel and usability. For example:
+
+- Merge the .query-bar and the .action-bar.
+- I don't need a "Clear filters" button.
+- "Settings" can be an icon.
+- Move "Delete records" out of the actions dropdown and promote it to a separate button - I use it often.
+
+... and generally improve the look and feel, fixing obvious issues.
+
+---
+
+Use ⭕ for asleep
+
+<!-- claude --resume e57ce80f-c158-4561-a4fd-5a3a2496b720 -->
+
 ## Restart, 28 Jul 2026
 
 <!--

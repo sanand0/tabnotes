@@ -50,5 +50,7 @@ export async function dispatchAction(action, records, browser, hooks = {}) {
     else if (action === "mute" || action === "unmute")
       await browser.tabs.update(record.tabId, { muted: action === "mute" });
     else if (action === "discard") await browser.tabs.discard(record.tabId);
+    // Reloading is the only API that wakes a discarded tab without focusing it.
+    else if (action === "wake") await browser.tabs.reload(record.tabId);
   }
 }

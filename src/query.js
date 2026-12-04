@@ -11,6 +11,10 @@ const valueFor = (record, columnId) => {
     pinned: record.pinned ?? record.lastKnown?.pinned,
     muted: record.muted ?? record.lastKnown?.muted,
     discarded: record.discarded ?? record.lastKnown?.discarded,
+    sleep:
+      record.status === "active"
+        ? Boolean(record.discarded ?? record.lastKnown?.discarded)
+        : null,
     openedFrom: record.openedFromTitle || record.openedFromUrl || "",
   };
   return Object.hasOwn(aliases, columnId)
